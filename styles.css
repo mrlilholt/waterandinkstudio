@@ -1,4 +1,5 @@
 :root { --paper:#f1eee5; --ink:#16201d; --red:#bc422f; --moss:#657161; --line:rgba(22,32,29,.25); }
+#artwork-preview-buy[hidden] { display:none; }
 .book-announcement { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px 24px; background:var(--ink); color:var(--paper); min-height:38px; }
 .book-announcement strong { font-weight:500; }.book-announcement-link { border-bottom:1px solid currentColor; padding-bottom:2px; white-space:nowrap; }.book-announcement:hover .book-announcement-link { color:#e9aa97; }
 .book-feature { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1fr); align-items:center; gap:7vw; padding:7vw 8vw; border-top:1px solid var(--line); scroll-margin-top:24px; background:#e6e3d9; }
