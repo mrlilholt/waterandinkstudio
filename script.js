@@ -45,7 +45,7 @@ const renderCollectionWorks = (grid, works) => {
     const safeDescription = escapeHtml(description);
     const safeImage = escapeHtml(image);
     const safeImages = escapeHtml(JSON.stringify([image, ...images]));
-    const safeCheckoutUrl = escapeHtml(checkoutUrl);
+    const safeCheckoutUrl = isSold ? '' : escapeHtml(checkoutUrl);
     const safeEtsyUrl = escapeHtml(etsyUrl || 'https://www.etsy.com/shop/WATERandINKSTUDIOArt');
     const price = formatPrice(priceCents);
     const purchaseActions = isSold
@@ -210,6 +210,7 @@ window.addEventListener('studio-artworks-ready', ({ detail: artworks }) => {
     priceCents: artwork.price_cents,
     images: artwork.additionalImages,
     checkoutUrl: artwork.stripe_payment_url,
+    availability: artwork.availability,
     etsyUrl: artwork.etsy_url,
     new_arrival: artwork.new_arrival,
     createdAt: artwork.created_at,

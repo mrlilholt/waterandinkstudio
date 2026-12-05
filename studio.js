@@ -148,6 +148,7 @@ if (!config?.url || !config?.anonKey) {
   });
 
   const replaceStripeCheckout = async (artwork, values) => {
+    if (values.availability === 'sold') return null;
     if (!artwork.stripe_payment_link_id || !artwork.stripe_product_id) return null;
     const { data: { session } } = await supabase.auth.getSession();
     const response = await fetch('/api/create-payment-link', {
@@ -312,6 +313,7 @@ if (!config?.url || !config?.anonKey) {
           price_cents: values.priceCents, availability: values.availability, etsy_url: values.etsyUrl,
           new_arrival: values.newArrival, is_published: values.isPublished,
           additional_image_paths: additionalImages,
+          ...(values.availability === 'sold' ? { stripe_payment_url: null } : {}),
           ...(checkout ? { stripe_payment_url: checkout.checkoutUrl, stripe_product_id: checkout.stripeProductId, stripe_payment_link_id: checkout.stripePaymentLinkId } : {}),
         }).eq('id', selectedArtwork.id);
         if (error) throw error;
