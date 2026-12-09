@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://waterandinkstudio.netlify.app/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+<url><loc>https://waterandinkstudio.netlify.app/</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/the-silence-of-chance.html</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/ukiyo-e-sports.html</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/reflections-of-silence.html</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/the-entryway.html</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/where-time-crosses.html</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/room-for-thinking.html</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/the-promise-of-spring.html</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/the-vermilion-fan.html</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/the-moon-beyond-the-pagoda.html</loc></url>
+<url><loc>https://waterandinkstudio.netlify.app/paintings/the-quiet-gardener.html</loc></url>
 </urlset>
