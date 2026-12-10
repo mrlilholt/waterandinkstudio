@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waterandinkstudio.netlify.app/discovery/catalog.schema.json",
+  "title": "Water & Ink canonical artwork record",
+  "type": "object",
+  "required": [
+    "id",
+    "drive_id",
+    "original_filename",
+    "title",
+    "source_revision",
+    "availability",
+    "tags",
+    "manualOverrides",
+    "processing"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "drive_id": {
+      "type": "string"
+    },
+    "original_filename": {
+      "type": "string"
+    },
+    "source_folder": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "japanese": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "romaji": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "medium": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "type": {
+      "type": "string"
+    },
+    "created": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dateAdded": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "websiteUrl": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "image": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "alt": {
+      "type": "string"
+    },
+    "ippukuEligible": {
+      "type": "boolean"
+    },
+    "availability": {
+      "enum": [
+        "available",
+        "sold",
+        "reserved",
+        "not_for_sale",
+        "needs_review"
+      ]
+    },
+    "priceCents": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "dimensions": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "width",
+            "height",
+            "unit"
+          ],
+          "properties": {
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "in"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "tags": {
+      "type": "object",
+      "required": [
+        "subjects",
+        "visual",
+        "mood",
+        "placement",
+        "gifts"
+      ],
+      "properties": {
+        "subjects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "visual": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "mood": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "placement": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "gifts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "concepts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "collections": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "platforms": {
+      "type": "object"
+    },
+    "manualOverrides": {
+      "type": "object"
+    },
+    "processing": {
+      "type": "object"
+    }
+  }
+}

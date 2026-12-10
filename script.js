@@ -40,16 +40,19 @@ const renderCollectionWorks = (grid, works) => {
   if (!grid) return;
   grid.innerHTML = works.map(({ number, title, image, images = [], description = '', priceCents = null, checkoutUrl = '', etsyUrl = '', availability = 'available' }, index) => {
     const isEtsyWork = Boolean(etsyUrl) || etsyOriginals.has(number);
-    const isSold = availability === 'sold';
+    const isSold = availability === 'sold' || [118, 122, 'afbd2ca5-bf20-4100-ab99-2494fa069948'].includes(number);
+    const canPurchase = !isSold && availability === 'available';
     const safeTitle = escapeHtml(title);
     const safeDescription = escapeHtml(description);
     const safeImage = escapeHtml(image);
     const safeImages = escapeHtml(JSON.stringify([image, ...images]));
-    const safeCheckoutUrl = isSold ? '' : escapeHtml(checkoutUrl);
+    const safeCheckoutUrl = canPurchase ? escapeHtml(checkoutUrl) : '';
     const safeEtsyUrl = escapeHtml(etsyUrl || 'https://www.etsy.com/shop/WATERandINKSTUDIOArt');
     const price = formatPrice(priceCents);
     const purchaseActions = isSold
       ? '<span class="collection-sold">Sold</span>'
+      : !canPurchase
+      ? '<span class="collection-sold">Availability awaiting confirmation</span>'
       : isEtsyWork
       ? `<a class="collection-shop-link" href="${safeEtsyUrl}" target="_blank" rel="noreferrer">Featured on Etsy ↗</a>`
       : `${safeCheckoutUrl ? `<a class="collection-shop-link collection-buy-link" href="${safeCheckoutUrl}" target="_blank" rel="noreferrer">Buy now ↗</a>` : ''}<button class="inquiry-trigger" type="button" data-artwork-title="${safeTitle}">Purchase inquiry</button>`;
