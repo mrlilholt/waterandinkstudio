@@ -238,6 +238,24 @@
       "pattern": "^wi-[a-f0-9]{16}$",
       "readOnly": true,
       "description": "Derived public alias; private canonical and Drive identity stay in the authenticated catalog"
+    },
+    "titleStatus": {
+      "type": "string",
+      "description": "Provenance label; archive_working_title must be identified as a working title in public displays."
+    },
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "imageNote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Public source-quality note without private identifiers."
     }
   },
   "description": "Permanent artwork id may differ from the current Drive photo id. Canonical records are distinct from sourceAliases in the generated catalog envelope. Never republish removed, superseded or duplicate source records."

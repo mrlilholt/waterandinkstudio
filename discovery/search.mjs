@@ -46,8 +46,8 @@ export function eligible(work,c){
  if(c.orientation){const ratio=d.width/d.height;const valid={landscape:ratio>1,portrait:ratio<1,square:Math.abs(ratio-1)<.05,panoramic:ratio>=2,banner:ratio<=.5};if(!valid[c.orientation])return false;}
  return true;
 }
-function fields(w,dictionary={equivalent:{}}){const canon=value=>dictionary.equivalent[normalize(value)]||normalize(value);return {title:normalize([w.title,w.japanese,w.romaji].join(' ')),literal:(w.tags?.subjects||[]).map(canon),category:(w.collections||[]).map(canon),visual:(w.tags?.visual||[]).map(canon),mood:(w.tags?.mood||[]).map(canon),placement:[...(w.tags?.placement||[]),...(w.tags?.gifts||[])].map(canon)};}
-const includes=(values,term)=>values.some(x=>x===term||x.split(' ').includes(term));
+function fields(w,dictionary={equivalent:{}}){const canon=value=>dictionary.equivalent[normalize(value)]||normalize(value);return {title:normalize([w.title,w.japanese,w.romaji,...(w.aliases||[])].join(' ')),literal:(w.tags?.subjects||[]).map(canon),category:(w.collections||[]).map(canon),visual:(w.tags?.visual||[]).map(canon),mood:(w.tags?.mood||[]).map(canon),placement:[...(w.tags?.placement||[]),...(w.tags?.gifts||[])].map(canon)};}
+const includes=(values,term)=>values.some(x=>x===term||x.split(' ').some(word=>word===term||word.replace(/ies$/,'y').replace(/(?<!s)s$/,'')===term));
 export function search(works,query='',filters={},dictionary={equivalent:{},related:{}}){
  const parsed=parse(query,dictionary);
  const known=new Set([...Object.keys(dictionary.equivalent),...Object.values(dictionary.equivalent),...Object.keys(dictionary.related||{})]);const titleWords=[...new Set(works.flatMap(w=>normalize(w.title).split(/[\s-]+/)))];parsed.terms=parsed.terms.map(term=>term.length>=5&&!known.has(term)&&!titleWords.includes(term)?(titleWords.find(word=>Math.abs(word.length-term.length)<=1&&distance(word,term)===1)||term):term);
@@ -67,7 +67,7 @@ export function search(works,query='',filters={},dictionary={equivalent:{},relat
   if((dictionary.related[term]||[]).some(r=>includes([...f.visual,...f.mood],r)))return 55;
   return 0;
  });
- const exactTitle=parsed.query&&[work.title,work.japanese,work.romaji].some(t=>normalize(t)===parsed.query);
+ const exactTitle=parsed.query&&[work.title,work.japanese,work.romaji,...(work.aliases||[])].some(t=>normalize(t)===parsed.query);
  const complete=exactTitle||weights.every(Boolean);const strong=weights.length&&weights.every(w=>w>=80);
  // Highest evidence tier dominates; compound bonuses are capped below the next tier.
  const score=exactTitle?100:weights.length?Math.max(...weights)+(complete?Math.min(9,weights.filter(Boolean).length):0)/10:0;

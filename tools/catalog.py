@@ -32,7 +32,7 @@ def detail_path(record):
 
 def project(record):
     validate(record)
-    keys=('id','title','japanese','romaji','dimensions','priceCents','medium','availability','type','collections','tags','websiteUrl','image','alt','ippukuEligible','dateAdded')
+    keys=('id','title','japanese','romaji','dimensions','priceCents','medium','availability','type','collections','tags','websiteUrl','image','alt','ippukuEligible','dateAdded','titleStatus','aliases','imageNote')
     public={key:record.get(key) for key in keys}
     rules=json.loads((Path(__file__).resolve().parents[1]/'discovery/collections.json').read_text())['collections']
     labels=[rule['label'] for rule in rules if any(value in (record.get('collections')or[]) for value in rule.get('collections',[])) or any(value in record['tags'].get(field,[]) for field in ('subjects','visual','mood') for value in rule.get(field,[]))]
@@ -50,6 +50,10 @@ def from_row(row):
     for key,value in json.loads(row.get('manual_overrides_json') or '{}').items():
         if key in {'title','japanese','romaji','dimensions','priceCents','medium','availability','type','collections','tags','alt','ippukuEligible'}:
             if key!='availability' or record['availability']!='sold':record[key]=value
+    provenance=json.loads(row.get('metadata_provenance_json') or '{}')
+    record['titleStatus']=provenance.get('title',{}).get('status','recorded')
+    record['aliases']=provenance.get('title_aliases',[])
+    record['imageNote']='Recovered photograph from the studio book archive.' if provenance.get('book_recovery') else ('Recovered photograph from the studio website archive.' if provenance.get('historical_web_recovery') else None)
     return validate(record)
 
 def generate(source,output,machine_output=None):

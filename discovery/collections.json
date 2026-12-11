@@ -38,7 +38,11 @@
         "mountain",
         "mushroom",
         "pine",
-        "river"
+        "river",
+        "jellyfish",
+        "octopus",
+        "penguin",
+        "heron"
       ],
       "visual": [],
       "mood": []
@@ -156,6 +160,21 @@
       "mood": []
     },
     {
+      "id": "japanese-culture",
+      "label": "Japanese Culture",
+      "description": "Recorded motifs including pachinko, dango, ramen and daruma.",
+      "collections": [],
+      "subjects": [
+        "pachinko",
+        "dango",
+        "ramen",
+        "daruma",
+        "samurai"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
       "id": "abstract",
       "label": "Abstract",
       "description": "Brush forms, circles and geometric patterns.",
@@ -192,6 +211,17 @@
         "bolete",
         "amanita"
       ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "early-works",
+      "label": "Early Works",
+      "description": "Recovered artwork photographs from the studio archive.",
+      "collections": [
+        "Early Works"
+      ],
+      "subjects": [],
       "visual": [],
       "mood": []
     },
