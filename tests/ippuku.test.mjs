@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {daily,search} from '../discovery/search.mjs';
+const app=fs.readFileSync(new URL('../discovery/app.js',import.meta.url),'utf8').replace(/^import[^\n]+\n/,'');
+const html=fs.readFileSync(new URL('../ippuku/index.html',import.meta.url),'utf8');
+const initial=html.slice(html.indexOf('<div id="discovery-content">'),html.indexOf('<footer>'));
+async function render(fetch){const shell={innerHTML:initial,classList:{add(){}},addEventListener(){}};const context={daily,search,fetch,URLSearchParams,location:{pathname:'/ippuku/',search:'',hash:''},document:{querySelector(){return shell;}},window:{}};await new vm.Script('(async()=>{'+app+'})()').runInNewContext(context);return shell.innerHTML;}
+test('Ippuku catalog failure preserves the actual static reviewed painting',async()=>{const result=await render(async()=>{throw Error('offline');});assert.equal(result,initial);assert.match(result,/the-quiet-gardener\.jpg/);assert.match(result,/静かな庭師/);});
+test('empty reviewed pool uses evergreen painting rather than unreviewed artwork',async()=>{const result=await render(async path=>({ok:true,json:async()=>path.endsWith('index.json')?{artworks:[{id:'unreviewed',title:'Never select',ippukuEligible:false}]}:path.endsWith('synonyms.json')?{}:path.endsWith('concepts.json')?{concepts:[]}:null}));assert.match(result,/the-quiet-gardener\.jpg/);assert.doesNotMatch(result,/Never select/);assert.doesNotMatch(result,/<audio/);});
