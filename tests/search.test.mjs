@@ -24,3 +24,5 @@ test('operational condition notes never enter public titles',()=>{assert.ok(work
 test('removed and alias sources never become new public artworks',()=>{for(const id of ['1zBIe-A5R6o39ngi4kfr2XlNOz5jJooyk','1c-8BZsPAZVArlWA2c6_qycWdPiQHXeHh','17a6Q2ixnv7Qcgo9rU421owfiRIXtINeV','1G9ioWKRaJshkZvyWkpX0mMPoZLfv4VgZ'])assert.ok(!works.some(w=>w.id===id));assert.equal(works.filter(w=>w.id==='1lL2Fmzgf7If4Ua_wQ2l31c-T-0lnYnWw').length,1);});
 
 test('Japanese romanization homographs do not invent snowy subjects',()=>assert.ok(!run('fox in the snow').matches.some(x=>x.work.title==='The Courage to Leave the Earth')));
+
+test('daily selection never promotes an unreviewed fallback',()=>assert.equal(daily([{id:'unreviewed',ippukuEligible:false}]).work,null));

@@ -67,4 +67,4 @@ export function search(works,query='',filters={},dictionary={equivalent:{},relat
  const fallback=parsed.terms.length&&!ranked.length?pool.slice(0,6).map(work=>({work,kind:'curated',score:0})):[];
  return {parsed,constraints,matches:parsed.terms.length?matches:ranked,related:parsed.terms.length?related:[],fallback,total:pool.length,constrained:Object.keys(constraints).length>0};
 }
-export function daily(works,date=new Date()){const key=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);const pool=works.filter(w=>w.ippukuEligible).sort((a,b)=>a.id.localeCompare(b.id));let hash=0;for(const c of key)hash=(hash*31+c.charCodeAt(0))>>>0;return {key,work:pool.length?pool[hash%pool.length]:works[0]||null};}
+export function daily(works,date=new Date()){const key=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);const pool=works.filter(w=>w.ippukuEligible).sort((a,b)=>a.id.localeCompare(b.id));let hash=0;for(const c of key)hash=(hash*31+c.charCodeAt(0))>>>0;return {key,work:pool.length?pool[hash%pool.length]:null};}

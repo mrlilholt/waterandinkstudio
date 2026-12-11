@@ -9,6 +9,7 @@ For each source upload, metadata correction or sale, the existing upload runtime
 ```
 python3 tools/catalog.py /path/to/artwork_catalog.csv --output discovery --machine-output /private/path/artwork_catalog.generated.json
 python3 tools/generate_pages.py --index discovery/index.json --root .
+python3 tools/generate_concepts.py
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
@@ -30,3 +31,5 @@ On failure, retain the last good public index, log stage-specific retries in the
 Generated bilingual detail pages use stable ID-derived paths. Preserve the existing ten curated pages. Regenerate details after metadata or availability changes; stale generator-owned pages become a safe review stub. Drive file creation dates describe archive additions, never artwork creation years. Platform references remain in the private machine representation.
 
 The existing agent may use `tools/discovery_runtime.py` to reserve stages before provider effects and persist verified readback receipts. It creates no scheduler or service. An uncertain in-progress stage requires provider inspection before retry; all 19 stages and a duplicate-free rerun are required for completion. The smaller adapter records `discovery_complete` separately and cannot declare the full pipeline complete. Existing activation gates remain in force. Bulk Drive description updates must wait for the content-hash guard because description writes change Drive modified time.
+
+Ippuku and the generated vocabulary page share `discovery/concepts.json`, with reviewed definitions, source links and separate looking prompts. It is editorial content, not another artwork catalog. Daily concepts use the same date/timezone rule. An empty reviewed artwork pool never promotes an unreviewed record; the static Quiet Gardener fallback remains available without JavaScript or when catalog loading fails. Check these fallbacks each release.

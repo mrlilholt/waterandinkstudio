@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-12-11",
+  "concepts": [
+    {
+      "id": "yohaku",
+      "japanese": "余白",
+      "reading": "Yohaku",
+      "meaning": "The unmarked space on a page or within a composition.",
+      "note": "Here, the space is part of what we see.",
+      "reflection": "Notice where the marks end and the paper continues.",
+      "href": "/gallery/#q=余白",
+      "linkText": "Explore empty space",
+      "source": "https://kotobank.jp/word/%E4%BD%99%E7%99%BD-9554",
+      "sourceLabel": "Shogakukan dictionary via Kotobank",
+      "reviewed": true,
+      "ippukuEligible": true
+    },
+    {
+      "id": "ippuku",
+      "japanese": "一服",
+      "reading": "Ippuku",
+      "meaning": "A short rest or break, often associated with a cup of tea.",
+      "note": "This is one everyday sense of a word whose meaning changes with context.",
+      "reflection": "Let this be a short pause, with no need to hurry through the painting.",
+      "href": "/ippuku/",
+      "linkText": "Take a moment",
+      "source": "https://kotobank.jp/word/%E4%B8%80%E6%9C%8D-434619",
+      "sourceLabel": "Shogakukan dictionary via Kotobank",
+      "reviewed": true,
+      "ippukuEligible": true
+    },
+    {
+      "id": "enso",
+      "japanese": "円相",
+      "reading": "Ensō",
+      "meaning": "A circular brush form associated with Zen practice.",
+      "note": "A circle in a painting does not establish the artist’s religious intention.",
+      "reflection": "Look at the shape of a mark and the space around it.",
+      "href": "/gallery/#q=enso",
+      "linkText": "Explore circular forms",
+      "source": "https://searchcollection.asianart.org/objects/19254/enso",
+      "sourceLabel": "Asian Art Museum collection",
+      "reviewed": true,
+      "ippukuEligible": true
+    }
+  ]
+}
