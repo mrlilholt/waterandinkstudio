@@ -23,12 +23,21 @@ def initialize(state,record,source):
     for field in ('dimensions','priceCents'):
         if parsed[field]!=record.get(field):raise ValueError('Filename/commercial conflict: '+field)
     state=copy.deepcopy(state);key=job_key(record);jobs=state.setdefault('discovery',{})
+    digest=hashlib.sha256(json.dumps(record,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     if key in jobs:
         job=jobs[key]
         for stage in STAGES:job['stages'].setdefault(stage,{'status':'pending','attempts':0})
-        job.setdefault('initial_action',decision['action']);job.setdefault('record',record);job['complete']=all(job['stages'][s]['status']=='verified' for s in STAGES)
+        job.setdefault('initial_action',decision['action'])
+        if job.get('metadata_digest') and job['metadata_digest']!=digest:
+            for stage in ('metadata','drive_description','drive_search','catalog','search_index','discovery_search','related','ippuku','verification'):
+                prior=job['stages'][stage]
+                if prior['status']=='in_progress':raise ValueError('Reconcile the in-progress metadata stage before changing its record')
+                job.setdefault('prior_metadata_receipts',[]).append({'stage':stage,'metadata_digest':job['metadata_digest'],'receipt':prior})
+                job['stages'][stage]={'status':'pending','attempts':prior.get('attempts',0)}
+        job['record']=record;job['metadata_digest']=digest
+        job['complete']=all(job['stages'][s]['status']=='verified' for s in STAGES)
         return state,key
-    job={'artwork_id':record['id'],'drive_id':record.get('drive_id')or record['id'],'revision':actual,'source_path':str(Path(source).resolve()),'initial_action':decision['action'],'record':record,'stages':{},'complete':False,'safe_to_purchase':False}
+    job={'artwork_id':record['id'],'drive_id':record.get('drive_id')or record['id'],'revision':actual,'source_path':str(Path(source).resolve()),'initial_action':decision['action'],'record':record,'metadata_digest':digest,'stages':{},'complete':False,'safe_to_purchase':False}
     for stage in STAGES:job['stages'][stage]={'status':'pending','attempts':0}
     for stage in ('detect','filename','identity','duplicate_check'):job['stages'][stage]={'status':'verified','attempts':1,'receipt':{'verified':True,'source_hash':actual,'basis':'Existing source policy, exact original bytes, parsed filename and permanent identity','source_action':decision}}
     jobs[key]=job;return state,key

@@ -34,6 +34,13 @@ class RuntimeTests(unittest.TestCase):
   with self.assertRaises(ValueError):receipt(state,self.key,'verification',self.evidence,[])
   counts={k:1 for k in ['catalog','website','book','instagram','pinterest']};report={'artwork_id':'canary','source_revision':self.sha,'expected_counts':counts,'actual_counts':counts,'rerun_new_counts':{k:0 for k in counts},'remote_readbacks_verified':True};self.evidence.write_text(json.dumps(report))
   state,_=receipt(state,self.key,'verification',self.evidence,[]);self.assertTrue(state['discovery'][self.key]['complete']);self.assertFalse(state['discovery'][self.key]['safe_to_purchase']);again,key=initialize(state,self.record,self.source);self.assertEqual(again,state)
+ def test_metadata_correction_refreshes_projections_without_provider_replay(self):
+  state=copy.deepcopy(self.state)
+  for stage in ('visual_analysis','metadata','catalog'):
+   state,_=reserve(state,self.key,stage);state,_=receipt(state,self.key,stage,self.evidence,[])
+  state['discovery'][self.key]['stages']['instagram']={'status':'verified','provider_refs':['existing-post']}
+  changed=copy.deepcopy(self.record);changed['availability']='sold'
+  updated,key=initialize(state,changed,self.source);stages=updated['discovery'][key]['stages'];self.assertEqual(stages['catalog']['status'],'pending');self.assertEqual(stages['visual_analysis']['status'],'verified');self.assertEqual(stages['instagram']['provider_refs'],['existing-post']);self.assertFalse(updated['discovery'][key]['complete'])
  def test_file_mutation_preserves_old_fields(self):
   p=self.root/'state.json';p.write_text(json.dumps(self.old));key=mutate(p,lambda s:initialize(s,self.record,self.source));saved=json.loads(p.read_text());self.assertEqual(key,self.key)
   for k,v in self.old.items():self.assertEqual(saved[k],v)
