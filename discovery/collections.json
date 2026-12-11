@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "collections": [
+    {
+      "id": "enso",
+      "label": "Ensō",
+      "description": "Circles and the space around them.",
+      "collections": [
+        "Enso"
+      ],
+      "subjects": [
+        "enso",
+        "circle"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "nature",
+      "label": "Nature & Wildlife",
+      "description": "Living forms, mountains and water.",
+      "collections": [
+        "Nature"
+      ],
+      "subjects": [
+        "fox",
+        "bird",
+        "crane",
+        "fish",
+        "shrimp",
+        "bat",
+        "insect",
+        "grasshopper",
+        "cicada",
+        "beetle",
+        "mantis",
+        "tree",
+        "mountain",
+        "mushroom",
+        "pine",
+        "river"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "quiet-places",
+      "label": "Quiet Places",
+      "description": "A curatorial selection of quiet and restful associations.",
+      "collections": [],
+      "subjects": [],
+      "visual": [],
+      "mood": [
+        "quiet",
+        "peaceful",
+        "restful",
+        "still",
+        "tranquil"
+      ]
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture",
+      "description": "Doorways, windows and built spaces.",
+      "collections": [
+        "Architecture"
+      ],
+      "subjects": [
+        "architecture",
+        "window",
+        "house",
+        "pagoda",
+        "doorway",
+        "entryway",
+        "building",
+        "bridge",
+        "rooftop"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "everyday-life",
+      "label": "Everyday Life",
+      "description": "Objects and ordinary moments.",
+      "collections": [
+        "Everyday Life"
+      ],
+      "subjects": [
+        "tea",
+        "coffee",
+        "cup",
+        "teapot",
+        "desk",
+        "book",
+        "swing",
+        "stool"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "seasons",
+      "label": "Seasons",
+      "description": "Recorded seasonal subjects and characteristics.",
+      "collections": [
+        "Seasons"
+      ],
+      "subjects": [
+        "winter",
+        "spring",
+        "summer",
+        "autumn",
+        "snow"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "botanical",
+      "label": "Botanical",
+      "description": "Trees, leaves, flowers and fungi.",
+      "collections": [
+        "Botanical"
+      ],
+      "subjects": [
+        "tree",
+        "branch",
+        "flower",
+        "leaf",
+        "pine",
+        "mushroom",
+        "bamboo",
+        "fern",
+        "grass",
+        "bonsai",
+        "blossom"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "pop-culture",
+      "label": "Pop Culture",
+      "description": "Games, screens and contemporary objects.",
+      "collections": [],
+      "subjects": [
+        "game",
+        "controller",
+        "joystick",
+        "arcade",
+        "screen",
+        "disc"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "abstract",
+      "label": "Abstract",
+      "description": "Brush forms, circles and geometric patterns.",
+      "collections": [],
+      "subjects": [
+        "enso",
+        "circle",
+        "brushstroke",
+        "geometric pattern"
+      ],
+      "visual": [
+        "geometric"
+      ],
+      "mood": []
+    },
+    {
+      "id": "calligraphy",
+      "label": "Calligraphy",
+      "description": "Works with recorded calligraphic subjects.",
+      "collections": [],
+      "subjects": [
+        "calligraphy"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "mushrooms",
+      "label": "Mushrooms",
+      "description": "Fungi and forest forms.",
+      "collections": [],
+      "subjects": [
+        "mushroom",
+        "bolete",
+        "amanita"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "insects",
+      "label": "Insects",
+      "description": "Small creatures in ink.",
+      "collections": [],
+      "subjects": [
+        "insect",
+        "grasshopper",
+        "cicada",
+        "beetle",
+        "mantis"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "aquatic-life",
+      "label": "Aquatic Life",
+      "description": "Fish, shrimp and aquatic plants.",
+      "collections": [],
+      "subjects": [
+        "fish",
+        "shrimp",
+        "aquatic plant"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "transportation",
+      "label": "Transportation",
+      "description": "Railways and recorded transport subjects.",
+      "collections": [],
+      "subjects": [
+        "railway",
+        "train",
+        "boat",
+        "bicycle",
+        "car"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "mountains",
+      "label": "Mountains",
+      "description": "Mountain subjects and distant peaks.",
+      "collections": [],
+      "subjects": [
+        "mountain",
+        "cliff",
+        "valley"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "urban-scenes",
+      "label": "Urban Scenes",
+      "description": "Streets, railways and city details.",
+      "collections": [],
+      "subjects": [
+        "street",
+        "skyline",
+        "railway",
+        "building",
+        "vending machine"
+      ],
+      "visual": [],
+      "mood": []
+    },
+    {
+      "id": "interiors",
+      "label": "Interiors",
+      "description": "Windows, furniture and indoor scenes.",
+      "collections": [],
+      "subjects": [
+        "window",
+        "desk",
+        "wooden floor",
+        "stool",
+        "lamp",
+        "hanging scroll"
+      ],
+      "visual": [],
+      "mood": []
+    }
+  ]
+}

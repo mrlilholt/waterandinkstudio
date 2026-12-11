@@ -160,7 +160,7 @@
     "reading": "reading",
     "fishing": "fishing",
     "swing": "swing",
-    "yoyo": "yoyo",
+    "yoyo": "yo-yo",
     "toy": "toy",
     "game": "game",
     "rain": "rain",
@@ -246,7 +246,22 @@
     "ima-koko": "ima-koko",
     "今ここ": "ima-koko",
     "ikigai": "ikigai",
-    "生きがい": "ikigai"
+    "生きがい": "ikigai",
+    "calming": "peaceful",
+    "relaxed": "peaceful",
+    "railways": "railway",
+    "rail": "railway",
+    "trains": "train",
+    "flowers": "flower",
+    "flowering": "flower",
+    "branches": "branch",
+    "objects": "object",
+    "empty": "empty",
+    "japanese architecture": "architecture",
+    "monochromatic": "monochrome",
+    "yo yo": "yo-yo",
+    "empty swing": "empty-swing",
+    "vending machine": "vending-machine"
   },
   "related": {
     "snow": [
@@ -332,6 +347,40 @@
     "teacup": [
       "tea",
       "cup"
+    ],
+    "train": [
+      "railway"
+    ],
+    "railway": [
+      "train"
+    ],
+    "japan": [
+      "pagoda",
+      "pachinko",
+      "Japanese Culture"
+    ],
+    "japanese": [
+      "pagoda",
+      "pachinko",
+      "Japanese Culture"
+    ],
+    "bird": [
+      "crane",
+      "heron"
+    ],
+    "flower": [
+      "blossom"
+    ],
+    "empty": [
+      "swing",
+      "negative space"
+    ],
+    "empty-swing": [
+      "empty swing",
+      "swing"
+    ],
+    "vending-machine": [
+      "vending machine"
     ]
   },
   "conceptPolicy": "Concept spellings normalize across English/Japanese/romaji; assign to artwork only with reviewed evidence. Missing concept evidence uses honestly labeled fallback.",

@@ -34,9 +34,12 @@ def project(record):
     validate(record)
     keys=('id','title','japanese','romaji','dimensions','priceCents','medium','availability','type','collections','tags','websiteUrl','image','alt','ippukuEligible','dateAdded')
     public={key:record.get(key) for key in keys}
+    rules=json.loads((Path(__file__).resolve().parents[1]/'discovery/collections.json').read_text())['collections']
+    labels=[rule['label'] for rule in rules if any(value in (record.get('collections')or[]) for value in rule.get('collections',[])) or any(value in record['tags'].get(field,[]) for field in ('subjects','visual','mood') for value in rule.get(field,[]))]
+    public['collections']=list(dict.fromkeys((record.get('collections')or[])+labels))
     public['id']=public_id(record['id'])
     public['websiteUrl']=record.get('websiteUrl') if re.fullmatch(r'/paintings/[a-z0-9-]+\.html',record.get('websiteUrl') or '') else '/gallery/?artwork='+public['id']
-    if record.get('japanese'):public['detailPage']=detail_path(record)
+    public['detailPage']=detail_path(record)
     return public
 
 def from_row(row):

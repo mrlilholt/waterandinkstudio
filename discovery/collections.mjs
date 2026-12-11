@@ -1,0 +1,3 @@
+// Membership uses only the current validated catalog and these reviewed rules.
+export function belongs(work,rule){return (rule.collections||[]).some(x=>work.collections.includes(x))||['subjects','visual','mood'].some(field=>(rule[field]||[]).some(x=>(work.tags?.[field]||[]).includes(x)));}
+export function collectionGroups(works,rules){const used=new Set();return rules.map(rule=>({...rule,works:works.filter(work=>belongs(work,rule))})).filter(group=>group.works.length).map(group=>{const cover=group.works.find(work=>!used.has(work.id))||group.works[0];used.add(cover.id);return {...group,cover};});}

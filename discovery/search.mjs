@@ -1,6 +1,6 @@
 // Pure, dependency-free search. All filtering happens before ranking or fallback.
 export const normalize = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').toLowerCase().replace(/[×*]/g,'x').replace(/[’']/g,'').replace(/[^\p{L}\p{N}$&.\s-]/gu,' ').replace(/\s+/g,' ').trim();
-const STOP = new Set('something for my a an the in of to and artwork art painting paintings original originals gift lover lovers me find with japanese japan'.split(' '));
+const STOP = new Set('something for my a an the in of to and artwork art painting paintings original originals gift lover lovers me find with'.split(' '));
 export function distance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const old=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=old;}}return row[b.length];}
 export function parse(query, dictionary={equivalent:{},related:{}}) {
  let text=normalize(query), constraints={},excluded=[];
@@ -13,6 +13,8 @@ export function parse(query, dictionary={equivalent:{},related:{}}) {
  take(/\$(\d+(?:\.\d+)?)\s*(?:to|-)\s*\$?(\d+(?:\.\d+)?)/g,m=>{constraints.minPrice=Number(m[1])*100;constraints.maxPrice=Number(m[2])*100;});
  take(/(\d+(?:\.\d+)?)\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)\s*(?:inches|inch|in)?/g,m=>{constraints.width=+m[1];constraints.height=+m[2];});
 
+ take(/\b(black and white|black & white|b&w|monochrome|monochromatic|grayscale)\b/g,()=>constraints.palette='monochrome');
+ take(/\b(red|blue|green|orange|purple|pink|yellow)\b/g,m=>constraints.color=m[1]);
  take(/\bnot for sale\b/g,()=>constraints.availability='not_for_sale');
  take(/(?:priced at|exactly)\s*\$\s*(\d+(?:\.\d+)?)/g,m=>{constraints.minPrice=Number(m[1])*100;constraints.maxPrice=Number(m[1])*100;});
  take(/(?:^|\s)(?:not|no|without|exclude|excluding)\s+([\p{L}]+)/gu,m=>excluded.push(m[1]));
@@ -33,6 +35,8 @@ export function eligible(work,c){
  const price=work.priceCents,d=work.dimensions;
  if(c.availability&&work.availability!==c.availability)return false;
  if(c.type&&work.type!==c.type)return false;
+ if(c.palette&&!(work.tags?.visual||[]).includes(c.palette))return false;
+ if(c.color&&!(work.tags?.visual||[]).includes(c.color))return false;
  if((c.maxPrice!=null||c.minPrice!=null)&&!Number.isInteger(price))return false;
  if(c.maxPrice!=null&&price>c.maxPrice||c.minPrice!=null&&price<c.minPrice)return false;
  if(['width','height','maxWidth','maxHeight','small','orientation'].some(k=>c[k]!=null)&&!d)return false;
@@ -42,27 +46,33 @@ export function eligible(work,c){
  if(c.orientation){const ratio=d.width/d.height;const valid={landscape:ratio>1,portrait:ratio<1,square:Math.abs(ratio-1)<.05,panoramic:ratio>=2,banner:ratio<=.5};if(!valid[c.orientation])return false;}
  return true;
 }
-function fields(w,dictionary={equivalent:{}}){const canon=value=>dictionary.equivalent[normalize(value)]||normalize(value);return {title:normalize([w.title,w.japanese,w.romaji].join(' ')),literal:(w.tags?.subjects||[]).map(canon),visual:(w.tags?.visual||[]).map(canon),mood:(w.tags?.mood||[]).map(canon),placement:[...(w.tags?.placement||[]),...(w.tags?.gifts||[])].map(canon)};}
+function fields(w,dictionary={equivalent:{}}){const canon=value=>dictionary.equivalent[normalize(value)]||normalize(value);return {title:normalize([w.title,w.japanese,w.romaji].join(' ')),literal:(w.tags?.subjects||[]).map(canon),category:(w.collections||[]).map(canon),visual:(w.tags?.visual||[]).map(canon),mood:(w.tags?.mood||[]).map(canon),placement:[...(w.tags?.placement||[]),...(w.tags?.gifts||[])].map(canon)};}
 const includes=(values,term)=>values.some(x=>x===term||x.split(' ').includes(term));
 export function search(works,query='',filters={},dictionary={equivalent:{},related:{}}){
- const parsed=parse(query,dictionary),constraints={...parsed.constraints,...Object.fromEntries(Object.entries(filters).filter(([,v])=>v!==''&&v!=null))};
- const pool=works.filter(w=>eligible(w,constraints)).filter(w=>{const f=fields(w,dictionary);return !parsed.excluded.some(t=>includes([f.title,w.availability,w.type,...f.literal,...f.visual,...f.mood,...f.placement],dictionary.equivalent[t]||t));});
+ const parsed=parse(query,dictionary);
+ const known=new Set([...Object.keys(dictionary.equivalent),...Object.values(dictionary.equivalent),...Object.keys(dictionary.related||{})]);const titleWords=[...new Set(works.flatMap(w=>normalize(w.title).split(/[\s-]+/)))];parsed.terms=parsed.terms.map(term=>term.length>=5&&!known.has(term)&&!titleWords.includes(term)?(titleWords.find(word=>Math.abs(word.length-term.length)<=1&&distance(word,term)===1)||term):term);
+ const constraints={...parsed.constraints,...Object.fromEntries(Object.entries(filters).filter(([,v])=>v!==''&&v!=null))};
+ const pool=works.filter(w=>eligible(w,constraints)).filter(w=>{const f=fields(w,dictionary);return !parsed.excluded.some(t=>includes([f.title,w.availability,w.type,...f.literal,...f.category,...f.visual,...f.mood,...f.placement],dictionary.equivalent[t]||t));});
  const ranked=pool.map(work=>{const f=fields(work,dictionary);let weights=parsed.terms.map(term=>{
-  if(includes(f.literal,term)||includes(f.visual,term))return 90;
+  if(includes(f.literal,term))return 90;
   if(f.title.split(/[\s-]+/).some(word=>word===term||word.replace(/ies$/,'y').replace(/(?<!s)s$/,'')===term)||f.title.includes(term)&&/[^\x00-\x7F]/.test(term))return 90;
   const equivalents=Object.keys(dictionary.equivalent).filter(k=>dictionary.equivalent[k]===term);
-  if(equivalents.some(e=>includes(f.literal,e)||includes(f.visual,e)||f.title.split(' ').includes(e)))return 80;
+  if(equivalents.some(e=>includes(f.literal,e)||f.title.split(' ').includes(e)))return 85;
+  if(includes(f.category,term))return 80;
+  if(includes(f.visual,term))return 70;
   if(includes(f.mood,term))return 60;
   if(includes(f.placement,term))return 40;
-  if((dictionary.related[term]||[]).some(r=>includes([...f.literal,...f.visual,...f.mood],r)||f.title.split(' ').includes(r)))return 60;
+  if((dictionary.related[term]||[]).some(r=>includes(f.literal,r)||f.title.split(' ').includes(r)))return 75;
+  if((dictionary.related[term]||[]).some(r=>includes(f.category,r)))return 65;
+  if((dictionary.related[term]||[]).some(r=>includes([...f.visual,...f.mood],r)))return 55;
   return 0;
  });
  const exactTitle=parsed.query&&[work.title,work.japanese,work.romaji].some(t=>normalize(t)===parsed.query);
- const complete=weights.every(Boolean);const strong=weights.length&&weights.every(w=>w>=80);
+ const complete=exactTitle||weights.every(Boolean);const strong=weights.length&&weights.every(w=>w>=80);
  // Highest evidence tier dominates; compound bonuses are capped below the next tier.
  const score=exactTitle?100:weights.length?Math.max(...weights)+(complete?Math.min(9,weights.filter(Boolean).length):0)/10:0;
  return {work,score,complete,kind:exactTitle||strong?'match':'related',matched:weights.filter(Boolean).length};
- }).filter(r=>!parsed.terms.length||r.matched).sort((a,b)=>Number(b.complete)-Number(a.complete)||b.score-a.score||a.work.id.localeCompare(b.work.id));
+ }).filter(r=>!parsed.terms.length||r.matched||r.score===100).sort((a,b)=>Number(b.complete)-Number(a.complete)||b.score-a.score||a.work.id.localeCompare(b.work.id));
  const matches=ranked.filter(r=>r.complete&&r.kind==='match');
  const related=ranked.filter(r=>!matches.includes(r));
  const fallback=parsed.terms.length&&!ranked.length?pool.slice(0,6).map(work=>({work,kind:'curated',score:0})):[];
