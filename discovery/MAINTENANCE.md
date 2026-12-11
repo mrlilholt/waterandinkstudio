@@ -2,7 +2,7 @@
 
 Owner: Codex for implementation and verification; Addison for inventory decisions, artistic corrections, permissions and account access. Budget: no additional operating costs.
 
-The existing Drive `artwork_catalog.csv` (ID `1qhOVQ3xPbbX_RXZXz1z7WcmY4FMEQJ2U`) is the editable authority. The JSON representation and public index are generated projections. Never edit their artwork records independently. Preserve the CSV's original columns and historical rows. Source aliases and removed sources remain recorded privately and never create additional artwork records. Permanent artwork IDs can differ from current Drive photo IDs.
+The existing Drive `artwork_catalog.csv` (identity stored only in the authenticated owner runtime) is the editable authority. The JSON representation and public index are generated projections. Never edit their artwork records independently. Preserve the CSV's original columns and historical rows. Source aliases and removed sources remain recorded privately and never create additional artwork records. Permanent artwork IDs can differ from current Drive photo IDs.
 
 For each source upload, metadata correction or sale, the existing upload runtime downloads the latest CSV, merges by Drive ID with revision protection, preserves manual overrides and sticky sold state, then runs:
 
@@ -41,3 +41,5 @@ For approved editorial review copies only, `python3 tools/jpeg_privacy.py /priva
 All15 requested Japanese concepts have controlled Japanese/romanized spellings in the synonym dictionary. Normalization is not artwork attribution: an unsupported concept must produce labeled related/curated discovery rather than assigning philosophy to every painting. Only the three separately sourced contextual glossary entries are in the daily word pool.
 
 When a filename conflicts with an artist-confirmed correction, preserve the raw name and use a verified non-null manual override. Runtime initialization accepts that explicit validated override; a null dimension hold never qualifies as approval. Remove only the affected legacy hold after artist evidence is recorded. Safe metadata previews may keep dimensions/medium unknown with no purchase or inferred physical orientation.
+
+Public IDs are stable one-way SHA256-derived aliases of private canonical artwork IDs. Public JSON/links exclude Drive file/folder IDs and private catalog links. The private machine representation includes publicId for owner analytics reconciliation. Earlier raw-ID gallery links resolve locally through a one-way hash, with no source map published. Existing named painting URLs and private canonical/platform identities remain unchanged. Never commit private catalog addresses or source IDs into example fixtures.

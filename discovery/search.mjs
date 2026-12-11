@@ -69,3 +69,6 @@ export function search(works,query='',filters={},dictionary={equivalent:{},relat
  return {parsed,constraints,matches:parsed.terms.length?matches:ranked,related:parsed.terms.length?related:[],fallback,total:pool.length,constrained:Object.keys(constraints).length>0};
 }
 export function daily(works,date=new Date()){const key=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);const pool=works.filter(w=>w.ippukuEligible).sort((a,b)=>a.id.localeCompare(b.id));let hash=0;for(const c of key)hash=(hash*31+c.charCodeAt(0))>>>0;return {key,work:pool.length?pool[hash%pool.length]:null};}
+
+// Preserve earlier gallery links without publishing a source-to-public ID map.
+export async function resolvePublicId(value){if(/^wi-[a-f0-9]{16}$/.test(value))return value;const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));return 'wi-'+[...bytes].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16);}

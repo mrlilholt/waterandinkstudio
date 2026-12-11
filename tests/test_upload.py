@@ -5,7 +5,7 @@ from upload_discovery import parse_filename,merge_record,advance,description,sav
 from catalog import project,generate,from_row
 class UploadTests(unittest.TestCase):
  def setUp(self):
-  self.r=dict(id='1YFNckf8du93AqGchTpL2HH_1Oh1qMhcR',source_revision='canary-source-sha256',title='The Circle of Innocence',japanese='無垢の円',dimensions={'width':18,'height':24,'unit':'in'},priceCents=25700,availability='needs_review',type='original',tags={'subjects':['enso','swing'],'visual':['negative space'],'mood':['playful'],'placement':[],'gifts':[]},manualOverrides={})
+  self.r=dict(id='fixture-canary-source-id',source_revision='canary-source-sha256',title='The Circle of Innocence',japanese='無垢の円',dimensions={'width':18,'height':24,'unit':'in'},priceCents=25700,availability='needs_review',type='original',tags={'subjects':['enso','swing'],'visual':['negative space'],'mood':['playful'],'placement':[],'gifts':[]},manualOverrides={})
  def test_filename_formats(self):
   for filename in ['The Circle of Innocence — 無垢の円-18*24-257.jpg','The Quiet Morning - 静かな朝 - 18x24in - $250.png','Quiet Morning-18×24-250.jpeg','Quiet Morning - 18 x 24 inches - $250.webp']:
    r=parse_filename(filename);self.assertEqual(r['dimensions']['width'],18);self.assertEqual(r['dimensions']['height'],24)

@@ -232,6 +232,12 @@
     },
     "publicationHold": {
       "type": "boolean"
+    },
+    "publicId": {
+      "type": "string",
+      "pattern": "^wi-[a-f0-9]{16}$",
+      "readOnly": true,
+      "description": "Derived public alias; private canonical and Drive identity stay in the authenticated catalog"
     }
   },
   "description": "Permanent artwork id may differ from the current Drive photo id. Canonical records are distinct from sourceAliases in the generated catalog envelope. Never republish removed, superseded or duplicate source records."

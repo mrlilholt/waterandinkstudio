@@ -20,7 +20,12 @@ def validate(record):
         assert isinstance(record['tags'].get(field),list) and all(isinstance(t,str) and len(t)<=80 for t in record['tags'][field]), 'Invalid tags'
     return record
 
+def public_id(canonical_id):
+    return 'wi-'+hashlib.sha256(canonical_id.encode()).hexdigest()[:16]
+
 def detail_path(record):
+    provided=record.get('detailPage') or ''
+    if re.fullmatch(r'/paintings/[a-z0-9-]+\.html',provided):return provided
     existing=record.get('websiteUrl') or ''
     if re.fullmatch(r'/paintings/[a-z0-9-]+\.html',existing):return existing
     return '/paintings/artwork-'+hashlib.sha256(record['id'].encode()).hexdigest()[:16]+'.html'
@@ -29,6 +34,8 @@ def project(record):
     validate(record)
     keys=('id','title','japanese','romaji','dimensions','priceCents','medium','availability','type','collections','tags','websiteUrl','image','alt','ippukuEligible','dateAdded')
     public={key:record.get(key) for key in keys}
+    public['id']=public_id(record['id'])
+    public['websiteUrl']=record.get('websiteUrl') if re.fullmatch(r'/paintings/[a-z0-9-]+\.html',record.get('websiteUrl') or '') else '/gallery/?artwork='+public['id']
     if record.get('japanese'):public['detailPage']=detail_path(record)
     return public
 
@@ -56,6 +63,7 @@ def generate(source,output,machine_output=None):
     def public_eligible(record):
         return bool(record['image']) and not record.get('publicationHold') and not re.search(r'\b(ripped|torn|damaged|production|unconfirmed|needs.review)\b', (record.get('title') or '')+' '+(record.get('japanese') or ''),re.I)
     public=[project(r) for r in records if public_eligible(r)]
+    assert len({r['id'] for r in public})==len(public),'Public identifier collision'
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     digest=hashlib.sha256(Path(source).read_bytes()).hexdigest()
     publicdoc={'schemaVersion':1,'sourceDigest':digest,'availabilityPolicy':'Unknown inventory cannot be purchased from discovery','artworks':public}
@@ -70,8 +78,8 @@ def generate(source,output,machine_output=None):
             if not row['english_title'].strip() and not json.loads(row.get('manual_overrides_json') or '{}').get('title'):continue
             record=from_row(row)
             record.update(drive_id=row['drive_id'],original_filename=row['original_filename'],source_folder=row.get('source_folder') or None,source_revision=row.get('source_sha256') or None,provenance=json.loads(row.get('metadata_provenance_json') or '{}'),manualOverrides=json.loads(row.get('manual_overrides_json') or '{}'),processing={**json.loads(row.get('processing_json') or '{}'),'public_projection':'eligible' if public_eligible(record) else 'held'},source_quality=row.get('source_quality') or None,condition_review=json.loads(row.get('condition_review_json') or '{}'),platforms=json.loads(row.get('platform_ids_json') or '{}'))
-            detailed.append(record)
-        Path(machine_output).write_text(json.dumps({'schemaVersion':1,'readOnly':True,'authority':'Drive file 1qhOVQ3xPbbX_RXZXz1z7WcmY4FMEQJ2U artwork_catalog.csv','sourceDigest':digest,'records':detailed,'sourceAliases':aliases,'unresolvedRows':[row for row in rows if not row['english_title'].strip() and not json.loads(row.get('manual_overrides_json') or '{}').get('title')]},ensure_ascii=False,indent=2)+'\n')
+            record['publicId']=public_id(record['id']);detailed.append(record)
+        Path(machine_output).write_text(json.dumps({'schemaVersion':1,'readOnly':True,'authority':'Existing authenticated Drive artwork_catalog.csv; identity is recorded in the owner runtime private configuration','sourceDigest':digest,'records':detailed,'sourceAliases':aliases,'unresolvedRows':[row for row in rows if not row['english_title'].strip() and not json.loads(row.get('manual_overrides_json') or '{}').get('title')]},ensure_ascii=False,indent=2)+'\n')
 
     return {'source_sha256':digest,'rows':len(rows),'valid_records':len(records),'source_aliases':sum(row.get('record_role') in ('alias','excluded') for row in rows),'public_original_photos':len(public)}
 

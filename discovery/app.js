@@ -1,4 +1,4 @@
-import {search,daily} from './search.mjs';
+import {search,daily,resolvePublicId} from './search.mjs';
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params=new URLSearchParams(location.search || location.hash.slice(1)),shell=document.querySelector('#discovery-content');
 const initialContent=shell.innerHTML;
@@ -20,7 +20,7 @@ try{
   const selected=works.filter(w=>w.collections.includes(theme.category)||(theme.category==='Architecture'&&w.tags.subjects.includes('window'))).slice(0,9);
   shell.innerHTML=`<p class="eyebrow">A digital exhibition</p><h1>${e(theme.title)}.</h1><p>${e(theme.intro)}</p><p><a class="quiet-link" href="?exhibition=roots">Growing forms</a> · <a class="quiet-link" href="?exhibition=circle">Circular forms</a> · <a class="quiet-link" href="?exhibition=places">Built spaces</a></p>${grid('The paintings',selected,'exhibition')}<p>Browse the works at your own pace. Current availability is shown with each painting.</p>`;
  } else if(params.has('artwork')){
-  const w=works.find(x=>x.id===params.get('artwork'));
+  const requested=await resolvePublicId(params.get('artwork'));const w=works.find(x=>x.id===requested);
   if(!w){shell.innerHTML='<h1>Artwork not found.</h1><p><a href="/gallery/">Return to the full gallery</a></p>';}
   else{document.title=w.title+' | Water & Ink Studio';shell.innerHTML=`<div class="discovery-detail"><img src="${e(w.image)}" alt="${e(w.alt)}"/><div><p class="eyebrow">Original artwork photograph</p><h1>${e(w.title)}${w.japanese?`<span lang="ja">${e(w.japanese)}</span>`:''}</h1><p>${e(w.medium||'Medium awaiting confirmation')}${w.dimensions?`<br/>${w.dimensions.width} × ${w.dimensions.height} inches`:''}${Number.isInteger(w.priceCents)?`<br/>Recorded price: $${w.priceCents/100}`:''}</p><p>${w.availability==='sold'?'Sold. This work remains here as part of the archive.':'Please check availability with the studio before making plans for this work.'}</p><a class="quiet-link" href="mailto:waterandinkstudio@gmail.com?subject=${encodeURIComponent('Artwork inquiry: '+w.title)}">Ask about this work</a>${w.detailPage?`<p><a class="quiet-link" href="${e(w.detailPage)}">Artwork page</a></p>`:''}${w.tags.mood.length?`<p>Curatorial associations: ${e(w.tags.mood.join(', '))}.</p>`:''}${w.tags.placement.length?`<p>Suggested placement: ${e(w.tags.placement.join(', '))}. These are display suggestions.</p>`:''}</div></div>`;
    const terms=w.tags.subjects.join(' ');const related=search(works.filter(x=>x.id!==w.id),terms,{},dictionary);shell.innerHTML+=grid('Explore a little further.',[...related.matches,...related.related].slice(0,3),'related');event('discovery_artwork_view',{artwork_id:w.id});}
