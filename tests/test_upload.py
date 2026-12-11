@@ -28,6 +28,14 @@ class UploadTests(unittest.TestCase):
   self.assertEqual(again,advance(again,self.r,adapters,lambda s:None))
  def test_vision_failure_is_pending_not_invented(self):
   state=advance({},self.r,{'identity':lambda r,k:{'verified':True}},lambda s:None);job=next(iter(state['discovery'].values()));self.assertEqual(job['stages']['visual_analysis']['status'],'retry');self.assertNotIn('catalog',job['stages'])
+ def test_metadata_change_reuses_visual_analysis_but_refreshes_projections(self):
+  calls=[]
+  def adapter(stage):
+   def run(r,key):calls.append(stage);return {'verified':True}
+   return run
+  adapters={s:adapter(s) for s in STAGES};state=advance({},self.r,adapters,lambda s:None);calls.clear()
+  changed=copy.deepcopy(self.r);changed['availability']='sold';state=advance(state,changed,adapters,lambda s:None)
+  self.assertNotIn('visual_analysis',calls);self.assertNotIn('identity',calls);self.assertEqual(calls,['drive_description','catalog','search_index','verification'])
  def test_public_projection_drops_operational_data(self):
   r=project({**self.r,'customer':'PRIVATE','platforms':{'private':'PRIVATE'},'source_folder':'PRIVATE'});self.assertNotIn('PRIVATE',json.dumps(r));self.assertNotIn('source_revision',r)
  def test_description_separates_evidence(self):

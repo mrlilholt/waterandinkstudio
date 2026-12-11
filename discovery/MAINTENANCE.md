@@ -1,0 +1,27 @@
+# Discovery maintenance
+
+Owner: Codex for implementation and verification; Addison for inventory decisions, artistic corrections, permissions and account access. Budget: no additional operating costs.
+
+The existing Drive `artwork_catalog.csv` (ID `1qhOVQ3xPbbX_RXZXz1z7WcmY4FMEQJ2U`) is the editable authority. The JSON representation and public index are generated projections. Never edit their artwork records independently. Preserve the CSV's original columns and historical rows. One unresolved title row remains outside public search.
+
+For each source upload, metadata correction or sale, the existing upload runtime downloads the latest CSV, merges by Drive ID with revision protection, preserves manual overrides and sticky sold state, then runs:
+
+```
+python3 tools/catalog.py /path/to/artwork_catalog.csv --output discovery --machine-output /private/path/artwork_catalog.generated.json
+node --test tests/*.test.mjs
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+Upload the generated machine representation to Marketing HQ and update the existing website repository through its current publishing path. Verify the public `sourceDigest` matches the canonical CSV hash and the new artwork appears exactly once. Do not put the complete catalog, processing state or customer records into the public repository. Publish only optimized derivatives, preserving raw photographs unchanged.
+
+`tools/upload_discovery.py` is an adapter library, not a scheduler or an authenticated Drive client. The existing runtime must supply its current authenticated stage callbacks and atomically persist returned state. Callback receipts require verified readback, not just a successful request. No adapter grants permission to purchase. Unknown inventory stays `needs_review`; sold is sticky. Successful old mockup/book/social receipts remain authoritative and must never be replayed on a metadata backfill.
+
+Visual analysis requires the existing runtime's original-image viewing capability. No paid model API is configured. If unattended vision is unavailable, keep tagging pending and retry in the next existing capable session, preserving safe existing operations. Do not silently substitute filename guesses for visual analysis. This limitation means full unattended end-to-end operation is not yet verified.
+
+Daily artwork is deterministic by date in America/New_York, sorted by permanent ID. It falls back safely when the reviewed pool is empty. The date changes on the next page load; no scheduler is needed. Check timezone and nonempty pool each release and monthly.
+
+Audio defaults silent and absent. Only enable `audio.json` after receiving the artist-owned source, hashing/preserving it and reviewing derivative rights, levels and loop seams. No autoplay. Wallpaper downloads remain held pending selected derivatives and personal-use terms. Collector photographs need recorded explicit consent and a removal path. Factual journal/material pages require artist review for additions about personal experience or owned equipment.
+
+Weekly, use the existing Growth Lab to review aggregate controlled-topic search events, no-match ratio, related clicks, filters and artwork views. No raw query text is sent by these events. Conversion data requires existing verified sales attribution; a click is not a sale. Check unavailable analytics as missing, not zero. Monthly, check links, source hash consistency, inventory holds, access, restored backups and stale permissions. No duplicate automation.
+
+On failure, retain the last good public index, log stage-specific retries in the existing state namespace and alert only meaningful exceptions. Inventory conflicts need urgent review; nonurgent tags join the single review packet. Roll back code with a forward Git revert and normal Git CD. Never restore old availability over a newer sale. Existing private source/code snapshots have round-trip/hash evidence.

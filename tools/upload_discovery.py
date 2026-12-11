@@ -34,13 +34,14 @@ def advance(state,record,adapters,persist):
     validate(record);state=copy.deepcopy(state);ledger=state.setdefault('discovery',{});key=record['id']+':'+record['source_revision'];job=ledger.setdefault(key,{'stages':{},'artwork_id':record['id'],'revision':record['source_revision']})
     for stage in STAGES:
         prior=job['stages'].get(stage,{})
-        if prior.get('status')=='verified':continue
+        fingerprint=record['source_revision'] if stage in ('identity','visual_analysis') else hashlib.sha256(json.dumps(record,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        if prior.get('status')=='verified' and prior.get('fingerprint')==fingerprint:continue
         try:
             callback=adapters.get(stage)
             if callback is None:raise RuntimeError('Existing runtime adapter unavailable: '+stage)
-            receipt=callback(record,key+':'+stage)
+            receipt=callback(record,key+':'+stage+':'+fingerprint)
             if not isinstance(receipt,dict) or receipt.get('verified') is not True:raise RuntimeError('Missing verified readback receipt')
-            job['stages'][stage]={'status':'verified','attempts':prior.get('attempts',0)+1,'receipt':receipt}
+            job['stages'][stage]={'status':'verified','fingerprint':fingerprint,'attempts':prior.get('attempts',0)+1,'receipt':receipt}
         except Exception as error:
             job['stages'][stage]={'status':'retry','attempts':prior.get('attempts',0)+1,'error':str(error)[:200]}
             persist(state)

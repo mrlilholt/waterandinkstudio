@@ -197,7 +197,25 @@
     "negative": "negative",
     "space": "space",
     "brushstroke": "brushstroke",
-    "calligraphy": "calligraphy"
+    "calligraphy": "calligraphy",
+    "birds": "bird",
+    "foxes": "fox",
+    "feathers": "feather",
+    "bugs": "insect",
+    "bug": "insect",
+    "boletus": "bolete",
+    "きつね": "fox",
+    "お茶": "tea",
+    "ocha": "tea",
+    "茶": "tea",
+    "mori": "forest",
+    "森": "forest",
+    "yugen": "yugen",
+    "幽玄": "yugen",
+    "seijaku": "quiet",
+    "静寂": "quiet",
+    "nagi": "nagi",
+    "凪": "nagi"
   },
   "related": {
     "snow": [
@@ -276,6 +294,9 @@
       "bolete",
       "amanita",
       "fungi"
+    ],
+    "monochrome": [
+      "black ink"
     ]
   }
 }
