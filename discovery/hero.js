@@ -13,3 +13,5 @@ if (input) {
     fade = setTimeout(() => { input.placeholder = `Find something ${words[++word % words.length]}...`; input.classList.remove('invitation-fade'); }, 220);
   }, 4000);
 }
+
+input?.closest('form')?.addEventListener('submit', event => { event.preventDefault(); location.href = '/gallery/#q=' + encodeURIComponent(input.value.slice(0,160)); });
