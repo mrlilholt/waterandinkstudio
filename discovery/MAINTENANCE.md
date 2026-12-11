@@ -2,12 +2,13 @@
 
 Owner: Codex for implementation and verification; Addison for inventory decisions, artistic corrections, permissions and account access. Budget: no additional operating costs.
 
-The existing Drive `artwork_catalog.csv` (ID `1qhOVQ3xPbbX_RXZXz1z7WcmY4FMEQJ2U`) is the editable authority. The JSON representation and public index are generated projections. Never edit their artwork records independently. Preserve the CSV's original columns and historical rows. One unresolved title row remains outside public search.
+The existing Drive `artwork_catalog.csv` (ID `1qhOVQ3xPbbX_RXZXz1z7WcmY4FMEQJ2U`) is the editable authority. The JSON representation and public index are generated projections. Never edit their artwork records independently. Preserve the CSV's original columns and historical rows. Source aliases and removed sources remain recorded privately and never create additional artwork records. Permanent artwork IDs can differ from current Drive photo IDs.
 
 For each source upload, metadata correction or sale, the existing upload runtime downloads the latest CSV, merges by Drive ID with revision protection, preserves manual overrides and sticky sold state, then runs:
 
 ```
 python3 tools/catalog.py /path/to/artwork_catalog.csv --output discovery --machine-output /private/path/artwork_catalog.generated.json
+python3 tools/generate_pages.py --index discovery/index.json --root .
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
@@ -25,3 +26,7 @@ Audio defaults silent and absent. Only enable `audio.json` after receiving the a
 Weekly, use the existing Growth Lab to review aggregate controlled-topic search events, no-match ratio, related clicks, filters and artwork views. No raw query text is sent by these events. Conversion data requires existing verified sales attribution; a click is not a sale. Check unavailable analytics as missing, not zero. Monthly, check links, source hash consistency, inventory holds, access, restored backups and stale permissions. No duplicate automation.
 
 On failure, retain the last good public index, log stage-specific retries in the existing state namespace and alert only meaningful exceptions. Inventory conflicts need urgent review; nonurgent tags join the single review packet. Roll back code with a forward Git revert and normal Git CD. Never restore old availability over a newer sale. Existing private source/code snapshots have round-trip/hash evidence.
+
+Generated bilingual detail pages use stable ID-derived paths. Preserve the existing ten curated pages. Regenerate details after metadata or availability changes; stale generator-owned pages become a safe review stub. Drive file creation dates describe archive additions, never artwork creation years. Platform references remain in the private machine representation.
+
+The existing agent may use `tools/discovery_runtime.py` to reserve stages before provider effects and persist verified readback receipts. It creates no scheduler or service. An uncertain in-progress stage requires provider inspection before retry; all 19 stages and a duplicate-free rerun are required for completion. The smaller adapter records `discovery_complete` separately and cannot declare the full pipeline complete. Existing activation gates remain in force. Bulk Drive description updates must wait for the content-hash guard because description writes change Drive modified time.

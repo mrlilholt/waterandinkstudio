@@ -215,7 +215,11 @@
     "seijaku": "quiet",
     "静寂": "quiet",
     "nagi": "nagi",
-    "凪": "nagi"
+    "凪": "nagi",
+    "leaves": "leaf",
+    "ensou": "enso",
+    "kitsune": "fox",
+    "fuyu": "winter"
   },
   "related": {
     "snow": [
@@ -297,6 +301,10 @@
     ],
     "monochrome": [
       "black ink"
+    ],
+    "teacup": [
+      "tea",
+      "cup"
     ]
   }
 }

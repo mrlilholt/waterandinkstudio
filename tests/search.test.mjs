@@ -3,7 +3,7 @@ const works=JSON.parse(fs.readFileSync(new URL('../discovery/index.json',import.
 const matrix=['Something peaceful for my kitchen','Snowy Japanese village','Black and white painting for an office','Small original under $100','Gift for a mushroom lover','Something playful','Tea room artwork','Horizontal winter landscape','Ensō','余白','Japanese sunset','Artwork for a reading nook','Tall narrow painting','Something cozy','Japanese architecture at night','Fox in the snow','Art for a coffee lover','Minimal artwork for a bedroom','mushrom','きのこ','kinoko','intergalactic submarine unicorn','under $0','sold',''];
 for(const query of matrix)test('actual catalog: '+(query||'empty'),()=>{const r=run(query);for(const w of results(r)){assert.ok(works.some(x=>x.id===w.id));assert.ok(!('checkoutUrl' in w));}if(!r.total)assert.equal(results(r).length,0);});
 test('mushroom misspelling and romaji find the same work',()=>{const ids=q=>[...run(q).matches,...run(q).related].map(x=>x.work.id);assert.ok(ids('kinoko').length);assert.deepEqual(ids('mushrom'),ids('kinoko'));assert.deepEqual(ids('きのこ'),ids('kinoko'));});
-test('fox snow finds the sold Leap into Winter',()=>{const r=run('fox in the snow');assert.equal(r.matches[0].work.title,'A Leap into Winter');assert.equal(r.matches[0].work.availability,'sold');assert.equal(results(run('available fox snow')).length,0);});
+test('fox snow finds the sold Leap into Winter',()=>{const r=run('fox in the snow');assert.ok(r.matches.some(x=>x.work.title==='A Leap into Winter'&&x.work.availability==='sold'));assert.ok(r.matches.some(x=>x.work.title==='Fox in Snow'));assert.equal(results(run('available fox snow')).length,0);});
 test('impossible limits never relax during fallback',()=>{for(const q of ['under $0','999 x 999 in','available','under 1 inches wide'])assert.equal(results(run(q)).length,0,q);});
 test('size parser does not interpret inches as dollars',()=>{assert.equal(parse('under 12 inches wide',dict).constraints.maxPrice,undefined);assert.equal(parse('under 12 inches wide',dict).constraints.maxWidth,12);});
 test('all price results including fallback satisfy strict maximum',()=>{for(const w of results(run('unicorn under $100')))assert.ok(w.priceCents<10000);});
@@ -20,3 +20,7 @@ test('search benchmark under 100ms at current catalog size',()=>{const start=per
 test('designated Circle of Innocence has one stable record',()=>{const found=works.filter(w=>w.id==='1YFNckf8du93AqGchTpL2HH_1Oh1qMhcR');assert.equal(found.length,1);assert.equal(found[0].availability,'needs_review');assert.equal(run('Circle of Innocence').matches[0].work.id,found[0].id);});
 
 test('operational condition notes never enter public titles',()=>{assert.ok(works.every(w=>!/(ripped|torn|damaged|production|unconfirmed)/i.test(w.title+' '+(w.japanese||''))));});
+
+test('removed and alias sources never become new public artworks',()=>{for(const id of ['1zBIe-A5R6o39ngi4kfr2XlNOz5jJooyk','1c-8BZsPAZVArlWA2c6_qycWdPiQHXeHh','17a6Q2ixnv7Qcgo9rU421owfiRIXtINeV','1G9ioWKRaJshkZvyWkpX0mMPoZLfv4VgZ'])assert.ok(!works.some(w=>w.id===id));assert.equal(works.filter(w=>w.id==='1lL2Fmzgf7If4Ua_wQ2l31c-T-0lnYnWw').length,1);});
+
+test('Japanese romanization homographs do not invent snowy subjects',()=>assert.ok(!run('fox in the snow').matches.some(x=>x.work.title==='The Courage to Leave the Earth')));

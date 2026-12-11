@@ -41,12 +41,12 @@ export function eligible(work,c){
  if(c.orientation){const ratio=d.width/d.height;const valid={landscape:ratio>1,portrait:ratio<1,square:Math.abs(ratio-1)<.05,panoramic:ratio>=2,banner:ratio<=.5};if(!valid[c.orientation])return false;}
  return true;
 }
-function fields(w){return {title:normalize([w.title,w.japanese,w.romaji].join(' ')),literal:(w.tags?.subjects||[]).map(normalize),visual:(w.tags?.visual||[]).map(normalize),mood:(w.tags?.mood||[]).map(normalize),placement:[...(w.tags?.placement||[]),...(w.tags?.gifts||[])].map(normalize)};}
+function fields(w,dictionary={equivalent:{}}){const canon=value=>dictionary.equivalent[normalize(value)]||normalize(value);return {title:normalize([w.title,w.japanese,w.romaji].join(' ')),literal:(w.tags?.subjects||[]).map(canon),visual:(w.tags?.visual||[]).map(canon),mood:(w.tags?.mood||[]).map(canon),placement:[...(w.tags?.placement||[]),...(w.tags?.gifts||[])].map(canon)};}
 const includes=(values,term)=>values.some(x=>x===term||x.split(' ').includes(term));
 export function search(works,query='',filters={},dictionary={equivalent:{},related:{}}){
  const parsed=parse(query,dictionary),constraints={...parsed.constraints,...Object.fromEntries(Object.entries(filters).filter(([,v])=>v!==''&&v!=null))};
- const pool=works.filter(w=>eligible(w,constraints)).filter(w=>{const f=fields(w);return !parsed.excluded.some(t=>includes([f.title,w.availability,w.type,...f.literal,...f.visual,...f.mood,...f.placement],dictionary.equivalent[t]||t));});
- const ranked=pool.map(work=>{const f=fields(work);let weights=parsed.terms.map(term=>{
+ const pool=works.filter(w=>eligible(w,constraints)).filter(w=>{const f=fields(w,dictionary);return !parsed.excluded.some(t=>includes([f.title,w.availability,w.type,...f.literal,...f.visual,...f.mood,...f.placement],dictionary.equivalent[t]||t));});
+ const ranked=pool.map(work=>{const f=fields(work,dictionary);let weights=parsed.terms.map(term=>{
   if(includes(f.literal,term)||includes(f.visual,term))return 90;
   if(f.title.split(/[\s-]+/).includes(term)||f.title.includes(term)&&/[^\x00-\x7F]/.test(term))return 90;
   const equivalents=Object.keys(dictionary.equivalent).filter(k=>dictionary.equivalent[k]===term);

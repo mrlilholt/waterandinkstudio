@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Generate preview detail pages only from the validated public catalog projection.
+Existing artist-reviewed /paintings/title.html pages are never overwritten.
+New URLs derive from permanent IDs, so later title corrections keep their URLs.
+"""
+import argparse,hashlib,html,json,re
+from pathlib import Path
+from PIL import Image
+
+from catalog import detail_path as page_path
+
+def generate(index,root):
+    root=Path(root);works=json.loads(Path(index).read_text())['artworks'];written=[]
+    for work in works:
+        if not work.get('japanese'):continue
+        target=page_path(work);path=root/target.lstrip('/')
+        if path.exists() and not path.name.startswith('artwork-'):continue
+        esc=lambda value:html.escape(str(value or ''),quote=True)
+        d=work.get('dimensions');size=f"{d['width']:g} × {d['height']:g} inches" if d else 'Physical dimensions awaiting confirmation'
+        price=f"Recorded price: USD {work['priceCents']/100:g}" if isinstance(work.get('priceCents'),int) else 'Price awaiting confirmation'
+        status='Sold. This painting remains in the archive.' if work['availability']=='sold' else 'Please check current availability with the studio.'
+        with Image.open(root/work['image'].lstrip('/')) as photo:width,height=photo.size
+        ld={'@context':'https://schema.org','@type':'VisualArtwork','name':work['title']+' / '+work['japanese'],'creator':{'@type':'Person','name':'Addison Lilholt','alternateName':'Kinoko Mori'},'artMedium':work['medium'],'image':'https://waterandinkstudio.netlify.app'+work['image'],'url':'https://waterandinkstudio.netlify.app'+target}
+        structured=json.dumps(ld,ensure_ascii=False).replace('<','\\u003c')
+        content=f'''<!-- generated: Water & Ink catalog v1 -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,follow"/><meta name="referrer" content="no-referrer"/><title>{esc(work['title'])} | {esc(work['japanese'])} | Water &amp; Ink Studio</title><meta name="description" content="{esc(work['alt'])}"/><link rel="canonical" href="https://waterandinkstudio.netlify.app{target}"/><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet"/><link rel="stylesheet" href="/styles.css?v=5"/><link rel="stylesheet" href="/discovery/discovery.css"/><script type="application/ld+json">{structured}</script></head><body><main class="discovery-shell"><nav class="discovery-nav" aria-label="Studio navigation"><a href="/">Water &amp; Ink Studio</a><a href="/gallery/">Gallery</a><a href="/exhibitions/">Exhibitions</a><a href="/ippuku/">Ippuku</a></nav><div class="discovery-detail"><img src="{esc(work['image'])}" alt="{esc(work['alt'])}" width="{width}" height="{height}"/><div><p class="eyebrow">Original artwork photograph</p><h1>{esc(work['title'])}<span lang="ja">{esc(work['japanese'])}</span></h1><p>{esc(work['medium'])}<br/>{size}<br/>{price}</p><p>{status}</p><p><a class="quiet-link" href="mailto:waterandinkstudio@gmail.com">Ask the studio about this painting</a></p><p><a class="quiet-link" href="/gallery/?artwork={esc(work['id'])}">Related discoveries</a></p></div></div><footer>© Addison Lilholt</footer></main></body></html>'''
+        path.parent.mkdir(exist_ok=True,parents=True);path.write_text(content);written.append(target)
+    active={str((root/path.lstrip('/')).resolve()) for path in written}
+    for stale in (root/'paintings').glob('artwork-*.html'):
+        if str(stale.resolve()) not in active and '<!-- generated: Water & Ink catalog v1 -->' in stale.read_text():
+            stale.write_text('<!-- generated: Water & Ink catalog v1 -->\n<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="robots" content="noindex,follow"/><title>Artwork review | Water &amp; Ink Studio</title></head><body><main><h1>Artwork details are being reviewed.</h1><p><a href="/gallery/">Explore the collection</a></p></main></body></html>')
+    return written
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--index',default='discovery/index.json');p.add_argument('--root',default='.');a=p.parse_args();print(json.dumps({'generated':generate(a.index,a.root)}))

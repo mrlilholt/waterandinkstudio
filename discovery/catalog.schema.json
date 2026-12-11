@@ -213,6 +213,26 @@
     },
     "processing": {
       "type": "object"
+    },
+    "source_quality": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "condition_review": {
+      "type": "object"
+    },
+    "recordRole": {
+      "enum": [
+        "primary",
+        "alias",
+        "excluded"
+      ]
+    },
+    "publicationHold": {
+      "type": "boolean"
     }
-  }
+  },
+  "description": "Permanent artwork id may differ from the current Drive photo id. Canonical records are distinct from sourceAliases in the generated catalog envelope. Never republish removed, superseded or duplicate source records."
 }
