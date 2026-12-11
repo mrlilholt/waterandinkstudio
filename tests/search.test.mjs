@@ -9,7 +9,7 @@ test('size parser does not interpret inches as dollars',()=>{assert.equal(parse(
 test('all price results including fallback satisfy strict maximum',()=>{for(const w of results(run('unicorn under $100')))assert.ok(w.priceCents<10000);});
 test('physical dimensions required for orientation',()=>{for(const w of results(run('horizontal winter landscape')))assert.ok(w.dimensions.width>w.dimensions.height);for(const w of results(run('tall narrow painting')))assert.ok(w.dimensions.width/w.dimensions.height<=.5);});
 test('full compound match outranks a partial match',()=>{const r=run('peaceful kitchen');assert.ok(r.related[0].complete);assert.ok(r.related.some(x=>x.work.title==='Room for Thinking'&&x.complete));});
-test('exact title first',()=>assert.equal(run('Room for Thinking').matches[0].work.title,'Room for Thinking'));
+test('exact title first and plural title phrases remain discoverable',()=>{assert.equal(run('Room for Thinking').matches[0].work.title,'Room for Thinking');assert.ok(run('thousand miles').matches.some(x=>x.work.title==='A Thousand Miles of Stillness'));});
 test('unrelated query labels curated fallback',()=>{const r=run('intergalactic submarine unicorn');assert.equal(r.matches.length,0);assert.equal(r.related.length,0);assert.ok(r.fallback.length>=3&&r.fallback.length<=6);});
 test('unknown inventory never becomes available',()=>{assert.equal(results(run('available')).length,0);assert.ok(works.every(w=>['sold','needs_review'].includes(w.availability)));});
 test('daily deterministic across timezone and nonempty',()=>{const date=new Date('2026-12-11T02:00:00Z');assert.equal(daily(works,date).key,'2026-12-10');assert.equal(daily(works,date).work.id,daily([...works].reverse(),date).work.id);assert.ok(daily([]).work===null);});

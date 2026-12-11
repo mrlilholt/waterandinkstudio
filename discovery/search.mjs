@@ -49,7 +49,7 @@ export function search(works,query='',filters={},dictionary={equivalent:{},relat
  const pool=works.filter(w=>eligible(w,constraints)).filter(w=>{const f=fields(w,dictionary);return !parsed.excluded.some(t=>includes([f.title,w.availability,w.type,...f.literal,...f.visual,...f.mood,...f.placement],dictionary.equivalent[t]||t));});
  const ranked=pool.map(work=>{const f=fields(work,dictionary);let weights=parsed.terms.map(term=>{
   if(includes(f.literal,term)||includes(f.visual,term))return 90;
-  if(f.title.split(/[\s-]+/).includes(term)||f.title.includes(term)&&/[^\x00-\x7F]/.test(term))return 90;
+  if(f.title.split(/[\s-]+/).some(word=>word===term||word.replace(/ies$/,'y').replace(/(?<!s)s$/,'')===term)||f.title.includes(term)&&/[^\x00-\x7F]/.test(term))return 90;
   const equivalents=Object.keys(dictionary.equivalent).filter(k=>dictionary.equivalent[k]===term);
   if(equivalents.some(e=>includes(f.literal,e)||includes(f.visual,e)||f.title.split(' ').includes(e)))return 80;
   if(includes(f.mood,term))return 60;
