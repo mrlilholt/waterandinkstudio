@@ -13,3 +13,12 @@ class PhotoTests(unittest.TestCase):
    for change in [{'source_revision':'wrong'},{'publicationHold':True},{'recordRole':'alias'}]:
     with self.assertRaises(ValueError):prepare(src,{**r,**change},root)
    self.assertFalse((root/'discovery').exists())
+
+ def test_cmyk_requires_hash_bound_review_and_verified_profile(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);src=root/'book.jpg';Image.new('CMYK',(10,20)).save(src);digest=hashlib.sha256(src.read_bytes()).hexdigest();record={'id':'book-art','source_revision':digest,'type':'original'};profile=root/'source.icc';profile.write_bytes(b'untrusted profile')
+   with self.assertRaises(ValueError):prepare(src,record,root)
+   for review in [{'source_sha256':'wrong','target':'sRGB'},{'source_sha256':digest,'target':'CMYK'},{'source_sha256':digest,'target':'sRGB','profile_path':str(profile),'profile_sha256':'wrong'}]:
+    with self.assertRaises(ValueError):prepare(src,record,root,color_review=review)
+   self.assertEqual(hashlib.sha256(src.read_bytes()).hexdigest(),digest)
+   self.assertFalse((root/'discovery').exists())
