@@ -39,7 +39,7 @@ def generate(index,root):
         if '.git' in page.parts:continue
         text=page.read_text()
         relative=page.relative_to(root).as_posix()
-        if 'noindex' in text or relative=='store-setup.html':continue
+        if 'noindex' in text or relative=='store-setup.html' or re.fullmatch(r'google[a-f0-9]+\.html',relative):continue
         if relative=='index.html':relative=''
         elif relative.endswith('/index.html'):relative=relative[:-10]
         urls.append('https://waterandinkstudio.netlify.app/'+relative)
