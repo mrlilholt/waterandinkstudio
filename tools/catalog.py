@@ -36,7 +36,11 @@ def generate(source,output,machine_output=None):
     for row in rows:
         if not row['english_title'].strip():continue
         record=from_row(row);assert record['id'] not in seen,'Duplicate permanent ID';seen.add(record['id']);records.append(record)
-    public=[project(r) for r in records if r['image']]
+    # Historical title fields can contain condition notes. Hold affected records
+    # rather than publishing operational text as part of an official title.
+    def public_eligible(record):
+        return bool(record['image']) and not re.search(r'\b(ripped|torn|damaged|production|unconfirmed|needs.review)\b', (record.get('title') or '')+' '+(record.get('japanese') or ''),re.I)
+    public=[project(r) for r in records if public_eligible(r)]
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     digest=hashlib.sha256(Path(source).read_bytes()).hexdigest()
     publicdoc={'schemaVersion':1,'sourceDigest':digest,'availabilityPolicy':'Unknown inventory cannot be purchased from discovery','artworks':public}

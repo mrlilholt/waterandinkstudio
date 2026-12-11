@@ -18,3 +18,5 @@ test('no duplicate IDs or private operational fields',()=>{assert.equal(new Set(
 test('search benchmark under 100ms at current catalog size',()=>{const start=performance.now();for(let i=0;i<25;i++)run(matrix[i]);assert.ok((performance.now()-start)/25<100);});
 
 test('designated Circle of Innocence has one stable record',()=>{const found=works.filter(w=>w.id==='1YFNckf8du93AqGchTpL2HH_1Oh1qMhcR');assert.equal(found.length,1);assert.equal(found[0].availability,'needs_review');assert.equal(run('Circle of Innocence').matches[0].work.id,found[0].id);});
+
+test('operational condition notes never enter public titles',()=>{assert.ok(works.every(w=>!/(ripped|torn|damaged|production|unconfirmed)/i.test(w.title+' '+(w.japanese||''))));});
