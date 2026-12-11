@@ -7,12 +7,16 @@ then records the receipt. Uncertain in-progress effects must be verified first.
 import argparse,copy,fcntl,hashlib,json,tempfile,os
 from pathlib import Path
 from upload_discovery import parse_filename,source_action,WORKFLOW_STAGES
-from catalog import validate
+from catalog import validate,project
 STAGES=WORKFLOW_STAGES
 EXTERNAL={'mockup','website_listing','book','instagram','pinterest'}
 DEPS={'filename':['detect'],'identity':['filename'],'duplicate_check':['identity'],'visual_analysis':['duplicate_check'],'metadata':['identity'],'drive_description':['metadata'],'drive_search':['drive_description'],'catalog':['metadata'],'search_index':['catalog'],'mockup':['identity','duplicate_check'],'website_listing':['identity','duplicate_check'],'book':['identity','duplicate_check'],'instagram':['identity','duplicate_check'],'pinterest':['identity','duplicate_check'],'discovery_search':['search_index'],'related':['search_index'],'ippuku':['search_index'],'verification':list(STAGES[:-1])}
 
 def job_key(record):return record['id']+':'+record['source_revision']
+
+def metadata_digest(record):
+    # Operational receipt/progress changes cannot invalidate their own stages.
+    return hashlib.sha256(json.dumps(project(record),sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
 def initialize(state,record,source):
     validate(record);actual=hashlib.sha256(Path(source).read_bytes()).hexdigest()
@@ -23,16 +27,17 @@ def initialize(state,record,source):
     for field in ('dimensions','priceCents'):
         if parsed[field]!=record.get(field):raise ValueError('Filename/commercial conflict: '+field)
     state=copy.deepcopy(state);key=job_key(record);jobs=state.setdefault('discovery',{})
-    digest=hashlib.sha256(json.dumps(record,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+    digest=metadata_digest(record)
     if key in jobs:
         job=jobs[key]
         for stage in STAGES:job['stages'].setdefault(stage,{'status':'pending','attempts':0})
         job.setdefault('initial_action',decision['action'])
-        if job.get('metadata_digest') and job['metadata_digest']!=digest:
+        prior_digest=job.get('metadata_digest') or metadata_digest(job.get('record',record))
+        if prior_digest!=digest:
             for stage in ('metadata','drive_description','drive_search','catalog','search_index','discovery_search','related','ippuku','verification'):
                 prior=job['stages'][stage]
                 if prior['status']=='in_progress':raise ValueError('Reconcile the in-progress metadata stage before changing its record')
-                job.setdefault('prior_metadata_receipts',[]).append({'stage':stage,'metadata_digest':job['metadata_digest'],'receipt':prior})
+                job.setdefault('prior_metadata_receipts',[]).append({'stage':stage,'metadata_digest':prior_digest,'receipt':prior})
                 job['stages'][stage]={'status':'pending','attempts':prior.get('attempts',0)}
         job['record']=record;job['metadata_digest']=digest
         job['complete']=all(job['stages'][s]['status']=='verified' for s in STAGES)

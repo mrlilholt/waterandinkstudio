@@ -5,7 +5,7 @@ atomically after every callback. No automatic Etsy or social scheduling here.
 """
 import copy,hashlib,json,re
 from pathlib import Path
-from catalog import validate
+from catalog import validate,project
 WORKFLOW_STAGES=('detect','filename','identity','duplicate_check','visual_analysis','metadata','drive_description','drive_search','catalog','search_index','mockup','website_listing','book','instagram','pinterest','discovery_search','related','ippuku','verification')
 STAGES=('identity','visual_analysis','drive_description','catalog','search_index','projection_verification')
 
@@ -63,7 +63,7 @@ def advance(state,record,adapters,persist):
     validate(record);ledger=state.setdefault('discovery',{});key=record['id']+':'+record['source_revision'];job=ledger.setdefault(key,{'stages':{},'artwork_id':record['id'],'revision':record['source_revision']})
     for stage in STAGES:
         prior=job['stages'].get(stage,{})
-        fingerprint=record['source_revision'] if stage in ('identity','visual_analysis') else hashlib.sha256(json.dumps(record,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        fingerprint=record['source_revision'] if stage in ('identity','visual_analysis') else hashlib.sha256(json.dumps(project(record),sort_keys=True,ensure_ascii=False).encode()).hexdigest()
         if prior.get('status')=='verified' and prior.get('fingerprint')==fingerprint:continue
         try:
             callback=adapters.get(stage)

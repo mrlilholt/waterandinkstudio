@@ -41,6 +41,12 @@ class RuntimeTests(unittest.TestCase):
   state['discovery'][self.key]['stages']['instagram']={'status':'verified','provider_refs':['existing-post']}
   changed=copy.deepcopy(self.record);changed['availability']='sold'
   updated,key=initialize(state,changed,self.source);stages=updated['discovery'][key]['stages'];self.assertEqual(stages['catalog']['status'],'pending');self.assertEqual(stages['visual_analysis']['status'],'verified');self.assertEqual(stages['instagram']['provider_refs'],['existing-post']);self.assertFalse(updated['discovery'][key]['complete'])
+ def test_operational_progress_cannot_invalidate_its_own_receipts(self):
+  state=copy.deepcopy(self.state)
+  for stage in ('metadata','catalog'):
+   state,_=reserve(state,self.key,stage);state,_=receipt(state,self.key,stage,self.evidence,[])
+  changed=copy.deepcopy(self.record);changed['processing']={'sync':'preview_verified'};changed['provenance']={'review':'new receipt'}
+  updated,key=initialize(state,changed,self.source);self.assertEqual(updated['discovery'][key]['stages']['catalog']['status'],'verified');self.assertNotIn('prior_metadata_receipts',updated['discovery'][key])
  def test_file_mutation_preserves_old_fields(self):
   p=self.root/'state.json';p.write_text(json.dumps(self.old));key=mutate(p,lambda s:initialize(s,self.record,self.source));saved=json.loads(p.read_text());self.assertEqual(key,self.key)
   for k,v in self.old.items():self.assertEqual(saved[k],v)
