@@ -11,6 +11,7 @@ class DetailPageTests(unittest.TestCase):
  def test_bilingual_page_is_safe_and_has_stable_url(self):
   with tempfile.TemporaryDirectory() as d:
    root=self.setup_files(d);paths=generate(root/'index.json',root);content=(root/paths[0].lstrip('/')).read_text();self.assertIn('Ink &amp; space',content);self.assertIn('lang="ja">余白',content);self.assertIn('18 × 24 inches',content);self.assertIn('check current availability',content);self.assertNotIn('buy.stripe.com',content);self.assertIn('noindex,follow',content);self.assertEqual(page_path(self.work),page_path({**self.work,'title':'Corrected title'}))
+   self.work['medium']=None;self.work['dimensions']=None;(root/'index.json').write_text(json.dumps({'artworks':[self.work]}));generate(root/'index.json',root);unknown=(root/paths[0].lstrip('/')).read_text();self.assertIn('Medium awaiting confirmation',unknown);self.assertIn('Physical dimensions awaiting confirmation',unknown);self.assertNotIn('artMedium',unknown)
  def test_reviewed_existing_pages_are_unchanged(self):
   with tempfile.TemporaryDirectory() as d:
    root=self.setup_files(d);self.work['websiteUrl']='/paintings/approved.html';(root/'index.json').write_text(json.dumps({'artworks':[self.work]}));(root/'paintings').mkdir();p=root/'paintings/approved.html';p.write_text('Artist reviewed original page');generate(root/'index.json',root);self.assertEqual(p.read_text(),'Artist reviewed original page')
