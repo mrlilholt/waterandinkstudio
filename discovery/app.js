@@ -14,7 +14,7 @@ try{
  } else if(location.pathname.startsWith('/exhibitions')) {
   const themes={roots:{title:'Where stillness takes root',intro:'Trees, branches and growing forms, seen through different marks.',category:'Botanical'},circle:{title:'Beyond the circle',intro:'Circular forms and the spaces within and around them.',category:'Enso'},places:{title:'Ordinary places',intro:'Doorways, streets and built spaces.',category:'Architecture'}};
   const theme=themes[params.get('exhibition')||'roots']||themes.roots;
-  const selected=works.filter(w=>w.collections.includes(theme.category)).slice(0,9);
+  const selected=works.filter(w=>w.collections.includes(theme.category)||(theme.category==='Architecture'&&w.tags.subjects.includes('window'))).slice(0,9);
   shell.innerHTML=`<p class="eyebrow">A digital exhibition</p><h1>${e(theme.title)}.</h1><p>${e(theme.intro)}</p><p><a class="quiet-link" href="?exhibition=roots">Growing forms</a> · <a class="quiet-link" href="?exhibition=circle">Circular forms</a> · <a class="quiet-link" href="?exhibition=places">Built spaces</a></p>${grid('The paintings',selected,'exhibition')}<p>Browse the works at your own pace. Current availability is shown with each painting.</p>`;
  } else if(params.has('artwork')){
   const w=works.find(x=>x.id===params.get('artwork'));

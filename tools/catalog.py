@@ -29,12 +29,18 @@ def from_row(row):
     d=re.fullmatch(r'(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)',row['dimensions'])
     try:price=round(float(row['recorded_price'])*100)
     except (ValueError,TypeError):price=None
-    return validate(dict(id=row['drive_id'],title=row['english_title'],japanese=row['japanese_title'] or None,romaji=row.get('romaji') or None,dimensions={'width':float(d[1]),'height':float(d[2]),'unit':'in'} if d else None,priceCents=price,medium=row['medium'],availability=row.get('authoritative_availability') or 'needs_review',type=row.get('artwork_type') or 'original',collections=json.loads(row.get('collections_json') or '[]'),tags=json.loads(row.get('tags_json') or '{"subjects":[],"visual":[],"mood":[],"placement":[],"gifts":[]}'),websiteUrl=row.get('public_url'),image=row.get('public_photo'),alt=row.get('alt_text'),ippukuEligible=row.get('ippuku_eligible')=='YES'))
+    record=dict(id=row['drive_id'],title=row['english_title'],japanese=row['japanese_title'] or None,romaji=row.get('romaji') or None,dimensions={'width':float(d[1]),'height':float(d[2]),'unit':'in'} if d else None,priceCents=price,medium=row['medium'],availability=row.get('authoritative_availability') or 'needs_review',type=row.get('artwork_type') or 'original',collections=json.loads(row.get('collections_json') or '[]'),tags=json.loads(row.get('tags_json') or '{"subjects":[],"visual":[],"mood":[],"placement":[],"gifts":[]}'),websiteUrl=row.get('public_url'),image=row.get('public_photo'),alt=row.get('alt_text'),ippukuEligible=row.get('ippuku_eligible')=='YES')
+    for key,value in json.loads(row.get('manual_overrides_json') or '{}').items():
+        if key in {'title','japanese','romaji','dimensions','priceCents','medium','availability','type','collections','tags','alt','ippukuEligible'}:
+            if key!='availability' or record['availability']!='sold':record[key]=value
+    return validate(record)
 
 def generate(source,output,machine_output=None):
     rows=list(csv.DictReader(Path(source).open(encoding='utf-8-sig',newline='')));records=[];seen=set()
+    ids=[row['drive_id'] for row in rows]
+    assert all(ids) and len(set(ids))==len(ids), 'Missing or duplicate permanent artwork ID'
     for row in rows:
-        if not row['english_title'].strip():continue
+        if not row['english_title'].strip() and not json.loads(row.get('manual_overrides_json') or '{}').get('title'):continue
         record=from_row(row);assert record['id'] not in seen,'Duplicate permanent ID';seen.add(record['id']);records.append(record)
     # Historical title fields can contain condition notes. Hold affected records
     # rather than publishing operational text as part of an official title.
@@ -48,11 +54,11 @@ def generate(source,output,machine_output=None):
     if machine_output:
         detailed=[]
         for row in rows:
-            if not row['english_title'].strip():continue
+            if not row['english_title'].strip() and not json.loads(row.get('manual_overrides_json') or '{}').get('title'):continue
             record=from_row(row)
             record.update(drive_id=row['drive_id'],original_filename=row['original_filename'],source_folder=row.get('source_folder') or None,source_revision=row.get('source_sha256') or None,provenance=json.loads(row.get('metadata_provenance_json') or '{}'),manualOverrides=json.loads(row.get('manual_overrides_json') or '{}'),processing=json.loads(row.get('processing_json') or '{}'),platforms=json.loads(row.get('platform_ids_json') or '{}'))
             detailed.append(record)
-        Path(machine_output).write_text(json.dumps({'schemaVersion':1,'readOnly':True,'authority':'Drive file 1qhOVQ3xPbbX_RXZXz1z7WcmY4FMEQJ2U artwork_catalog.csv','sourceDigest':digest,'records':detailed,'unresolvedRows':[row for row in rows if not row['english_title'].strip()]},ensure_ascii=False,indent=2)+'\n')
+        Path(machine_output).write_text(json.dumps({'schemaVersion':1,'readOnly':True,'authority':'Drive file 1qhOVQ3xPbbX_RXZXz1z7WcmY4FMEQJ2U artwork_catalog.csv','sourceDigest':digest,'records':detailed,'unresolvedRows':[row for row in rows if not row['english_title'].strip() and not json.loads(row.get('manual_overrides_json') or '{}').get('title')]},ensure_ascii=False,indent=2)+'\n')
 
     return {'source_sha256':digest,'rows':len(rows),'valid_records':len(records),'public_original_photos':len(public)}
 

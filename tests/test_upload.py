@@ -2,7 +2,7 @@ import copy,json,sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from upload_discovery import parse_filename,merge_record,advance,description,save_atomic,STAGES
-from catalog import project,generate
+from catalog import project,generate,from_row
 class UploadTests(unittest.TestCase):
  def setUp(self):
   self.r=dict(id='1YFNckf8du93AqGchTpL2HH_1Oh1qMhcR',source_revision='canary-source-sha256',title='The Circle of Innocence',japanese='無垢の円',dimensions={'width':18,'height':24,'unit':'in'},priceCents=25700,availability='needs_review',type='original',tags={'subjects':['enso','swing'],'visual':['negative space'],'mood':['playful'],'placement':[],'gifts':[]},manualOverrides={})
@@ -36,6 +36,9 @@ class UploadTests(unittest.TestCase):
   adapters={s:adapter(s) for s in STAGES};state=advance({},self.r,adapters,lambda s:None);calls.clear()
   changed=copy.deepcopy(self.r);changed['availability']='sold';state=advance(state,changed,adapters,lambda s:None)
   self.assertNotIn('visual_analysis',calls);self.assertNotIn('identity',calls);self.assertEqual(calls,['drive_description','catalog','search_index','verification'])
+ def test_generator_honors_artist_overrides_and_sticky_sold(self):
+  row={'drive_id':'stable','english_title':'Machine title','japanese_title':'','dimensions':'18 x 24','recorded_price':'257','medium':'Sumi ink on paper','authoritative_availability':'sold','tags_json':json.dumps(self.r['tags']),'manual_overrides_json':json.dumps({'title':'Artist title','availability':'available','tags':{**self.r['tags'],'subjects':['approved subject']}})}
+  record=from_row(row);self.assertEqual(record['title'],'Artist title');self.assertEqual(record['availability'],'sold');self.assertEqual(record['tags']['subjects'],['approved subject'])
  def test_public_projection_drops_operational_data(self):
   r=project({**self.r,'customer':'PRIVATE','platforms':{'private':'PRIVATE'},'source_folder':'PRIVATE'});self.assertNotIn('PRIVATE',json.dumps(r));self.assertNotIn('source_revision',r)
  def test_description_separates_evidence(self):
