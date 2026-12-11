@@ -334,5 +334,10 @@
       "cup"
     ]
   },
-  "conceptPolicy": "Concept spellings normalize across English/Japanese/romaji; assign to artwork only with reviewed evidence. Missing concept evidence uses honestly labeled fallback."
+  "conceptPolicy": "Concept spellings normalize across English/Japanese/romaji; assign to artwork only with reviewed evidence. Missing concept evidence uses honestly labeled fallback.",
+  "conceptPhrases": {
+    "mono no aware": "mono-no-aware",
+    "wabi sabi": "wabi-sabi",
+    "ima koko": "ima-koko"
+  }
 }

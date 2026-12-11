@@ -1,9 +1,10 @@
 // Pure, dependency-free search. All filtering happens before ranking or fallback.
-export const normalize = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[×*]/g,'x').replace(/[’']/g,'').replace(/[^\p{L}\p{N}$&.\s-]/gu,' ').replace(/\s+/g,' ').trim();
+export const normalize = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').toLowerCase().replace(/[×*]/g,'x').replace(/[’']/g,'').replace(/[^\p{L}\p{N}$&.\s-]/gu,' ').replace(/\s+/g,' ').trim();
 const STOP = new Set('something for my a an the in of to and artwork art painting paintings original originals gift lover lovers me find with japanese japan'.split(' '));
 export function distance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const old=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=old;}}return row[b.length];}
 export function parse(query, dictionary={equivalent:{},related:{}}) {
  let text=normalize(query), constraints={},excluded=[];
+ for(const [phrase,canonical] of Object.entries(dictionary.conceptPhrases||{}))text=text.split(phrase).join(canonical);
  const take=(regex,fn)=>{text=text.replace(regex,(...m)=>{fn(m);return ' ';});};
  take(/(?:under|below|less than|up to)\s*(\d+(?:\.\d+)?)\s*(?:inches|inch|in)\s*(wide|tall|high)/g,m=>constraints[m[2]==='wide'?'maxWidth':'maxHeight']=+m[1]);
  take(/(?:under|below|less than)\s*\$?\s*(\d+(?:\.\d+)?)(?![\d.]|\s*(?:inches|inch|in)\b)/g,m=>constraints.maxPrice=Number(m[1])*100-0.001);
@@ -14,7 +15,7 @@ export function parse(query, dictionary={equivalent:{},related:{}}) {
 
  take(/\bnot for sale\b/g,()=>constraints.availability='not_for_sale');
  take(/(?:priced at|exactly)\s*\$\s*(\d+(?:\.\d+)?)/g,m=>{constraints.minPrice=Number(m[1])*100;constraints.maxPrice=Number(m[1])*100;});
- take(/(?:not|no|without|exclude|excluding)\s+([\p{L}]+)/gu,m=>excluded.push(m[1]));
+ take(/(?:^|\s)(?:not|no|without|exclude|excluding)\s+([\p{L}]+)/gu,m=>excluded.push(m[1]));
  take(/\b(available|sold|reserved)\b/g,m=>constraints.availability=m[1]);
  take(/\b(originals?|prints?|books?|wallpapers?)\b/g,m=>constraints.type=m[1].replace(/s$/,''));
  take(/\b(horizontal|landscape orientation|portrait|square|panoramic|vertical banner|tall and narrow|tall narrow)\b/g,m=>constraints.orientation=({horizontal:'landscape','landscape orientation':'landscape','tall and narrow':'banner','tall narrow':'banner','vertical banner':'banner'})[m[1]]||m[1]);
