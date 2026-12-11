@@ -219,7 +219,34 @@
     "leaves": "leaf",
     "ensou": "enso",
     "kitsune": "fox",
-    "fuyu": "winter"
+    "fuyu": "winter",
+    "ma": "ma",
+    "間": "ma",
+    "ippuku": "ippuku",
+    "一服": "ippuku",
+    "wabi-sabi": "wabi-sabi",
+    "wabi sabi": "wabi-sabi",
+    "wabisabi": "wabi-sabi",
+    "侘寂": "wabi-sabi",
+    "侘び寂び": "wabi-sabi",
+    "komorebi": "komorebi",
+    "木漏れ日": "komorebi",
+    "こもれび": "komorebi",
+    "mono no aware": "mono-no-aware",
+    "mono-no-aware": "mono-no-aware",
+    "物の哀れ": "mono-no-aware",
+    "もののあわれ": "mono-no-aware",
+    "shibui": "shibui",
+    "渋い": "shibui",
+    "iki": "iki",
+    "粋": "iki",
+    "mujo": "mujo",
+    "無常": "mujo",
+    "ima koko": "ima-koko",
+    "ima-koko": "ima-koko",
+    "今ここ": "ima-koko",
+    "ikigai": "ikigai",
+    "生きがい": "ikigai"
   },
   "related": {
     "snow": [
@@ -306,5 +333,6 @@
       "tea",
       "cup"
     ]
-  }
+  },
+  "conceptPolicy": "Concept spellings normalize across English/Japanese/romaji; assign to artwork only with reviewed evidence. Missing concept evidence uses honestly labeled fallback."
 }
