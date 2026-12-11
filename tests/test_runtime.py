@@ -15,6 +15,9 @@ class RuntimeTests(unittest.TestCase):
  def test_source_hash_and_commercial_conflicts_block(self):
   for field,value in [('source_revision','wrong'),('priceCents',1),('dimensions',{'width':1,'height':1,'unit':'in'})]:
    with self.assertRaises(ValueError):initialize({},dict(self.record,**{field:value}),self.source)
+  corrected=copy.deepcopy(self.record);corrected['dimensions']={'width':24.0,'height':18.0,'unit':'in'};corrected['manualOverrides']={'dimensions':corrected['dimensions']};updated,key=initialize({},corrected,self.source);self.assertEqual(updated['discovery'][key]['record']['dimensions'],corrected['dimensions'])
+  corrected['dimensions']=None;corrected['manualOverrides']={'dimensions':None}
+  with self.assertRaises(ValueError):initialize({},corrected,self.source)
  def test_removed_and_held_sources_cannot_initialize(self):
   for state in [{'holds':[{'source_id':'canary'}]},{'skipped_duplicates':[{'source_id':'canary','status':'removed_do_not_republish'}]}]:
    with self.assertRaises(ValueError):initialize(state,self.record,self.source)

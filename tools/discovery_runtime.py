@@ -25,7 +25,8 @@ def initialize(state,record,source):
     if decision['action'] in ('hold','skip_removed','skip_scope','superseded'):raise ValueError('Existing source hold: '+str(decision))
     if decision['action']=='alias' and decision.get('canonical_id')!=record['id']:raise ValueError('Resolve the known primary artwork before initialization')
     for field in ('dimensions','priceCents'):
-        if parsed[field]!=record.get(field):raise ValueError('Filename/commercial conflict: '+field)
+        approved_override=record.get(field) is not None and record.get('manualOverrides',{}).get(field)==record[field]
+        if parsed[field]!=record.get(field) and not approved_override:raise ValueError('Filename/commercial conflict: '+field)
     state=copy.deepcopy(state);key=job_key(record);jobs=state.setdefault('discovery',{})
     digest=metadata_digest(record)
     if key in jobs:
