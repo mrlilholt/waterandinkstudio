@@ -32,6 +32,9 @@ def generate(index,root):
             stale.write_text('<!-- generated: Water & Ink catalog v1 -->\n<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="robots" content="noindex,follow"/><title>Artwork review | Water &amp; Ink Studio</title></head><body><main><h1>Artwork details are being reviewed.</h1><p><a href="/gallery/">Explore the collection</a></p></main></body></html>')
     from generate_identity import generate as generate_identity
     generate_identity(root)
+    if (root/'discovery/navigation.json').exists():
+        from generate_site_chrome import generate as generate_site_chrome
+        generate_site_chrome(root)
     # Include only real, indexable HTML pages. Pending permission pages and
     # stale artwork review stubs remain outside the sitemap.
     urls=[]

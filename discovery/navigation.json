@@ -1,0 +1,72 @@
+{
+  "links": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Works",
+      "href": "/gallery/"
+    },
+    {
+      "label": "Selected paintings",
+      "href": "/paintings/"
+    },
+    {
+      "label": "Exhibitions",
+      "href": "/exhibitions/"
+    },
+    {
+      "label": "Ippuku",
+      "href": "/ippuku/"
+    },
+    {
+      "label": "Vocabulary",
+      "href": "/vocabulary/"
+    },
+    {
+      "label": "Studio notes",
+      "href": "/studio-notes/"
+    },
+    {
+      "label": "Materials",
+      "href": "/materials/"
+    },
+    {
+      "label": "Artist",
+      "href": "/artist/"
+    },
+    {
+      "label": "Wallpapers",
+      "href": "/wallpapers/"
+    },
+    {
+      "label": "Collectors",
+      "href": "/collectors/"
+    },
+    {
+      "label": "About the studio",
+      "href": "/#about"
+    },
+    {
+      "label": "New arrivals",
+      "href": "/#new-arrivals"
+    },
+    {
+      "label": "What the Ink Remembers",
+      "href": "/#book"
+    },
+    {
+      "label": "Beyond the Circle",
+      "href": "/#beyond-the-circle"
+    },
+    {
+      "label": "Select pieces on Etsy ↗",
+      "href": "https://www.etsy.com/shop/WATERandINKSTUDIOArt"
+    },
+    {
+      "label": "Contact",
+      "href": "mailto:waterandinkstudio@gmail.com"
+    }
+  ]
+}
