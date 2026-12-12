@@ -15,5 +15,8 @@ def generate(root):
     path.write_text(s[:start]+content+s[end:])
     from generate_identity import generate as generate_identity
     generate_identity(root)
+    if (root/'discovery/navigation.json').exists():
+        from generate_site_chrome import generate as generate_site_chrome
+        generate_site_chrome(root)
     return len(entries)
 if __name__=='__main__':print(json.dumps({'reviewed_concepts':generate(Path(__file__).resolve().parents[1])}))
