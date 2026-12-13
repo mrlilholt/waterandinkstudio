@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { stripeCheckoutAllowed, studioAvailability } from './studio-checkout.mjs';
 
 const config = window.WATER_AND_INK_SUPABASE;
 const authPanel = document.querySelector('#auth-panel');
@@ -148,7 +149,7 @@ if (!config?.url || !config?.anonKey) {
   });
 
   const replaceStripeCheckout = async (artwork, values) => {
-    if (values.availability === 'sold') return null;
+    if (!stripeCheckoutAllowed(values.availability, values.isPublished)) return null;
     if (!artwork.stripe_payment_link_id || !artwork.stripe_product_id) return null;
     const { data: { session } } = await supabase.auth.getSession();
     const response = await fetch('/api/create-payment-link', {
@@ -290,7 +291,7 @@ if (!config?.url || !config?.anonKey) {
     const values = {
       title: data.get('title').trim(), description: data.get('description').trim(), sizeOption: data.get('size_option'),
       priceCents: Math.round(Number(data.get('price')) * 100), imageUrl,
-      availability: data.get('availability'), etsyUrl: data.get('etsy_url').trim() || null,
+      availability: studioAvailability(data.get('availability')), etsyUrl: data.get('etsy_url').trim() || null,
       newArrival: data.get('new_arrival') === 'on', isPublished: data.get('is_published') === 'on',
     };
     setStatus(editorStatus, 'Saving artwork…');
@@ -303,8 +304,12 @@ if (!config?.url || !config?.anonKey) {
           etsy_url: values.etsyUrl, additional_images: additionalImages, new_arrival: values.newArrival, is_published: values.isPublished,
         });
         if (error) throw error;
-        if (checkout) {
-          const { error: linkError } = await supabase.from('legacy_artwork_links').update({ price_cents: values.priceCents, stripe_payment_url: checkout.checkoutUrl, stripe_product_id: checkout.stripeProductId, stripe_payment_link_id: checkout.stripePaymentLinkId }).eq('legacy_number', selectedArtwork.id);
+        if (checkout || values.availability !== 'available') {
+          const { error: linkError } = await supabase.from('legacy_artwork_links').update({
+            price_cents: values.priceCents,
+            stripe_payment_url: checkout?.checkoutUrl || null,
+            ...(checkout ? { stripe_product_id: checkout.stripeProductId, stripe_payment_link_id: checkout.stripePaymentLinkId } : {}),
+          }).eq('legacy_number', selectedArtwork.id);
           if (linkError) throw linkError;
         }
       } else {
@@ -313,7 +318,7 @@ if (!config?.url || !config?.anonKey) {
           price_cents: values.priceCents, availability: values.availability, etsy_url: values.etsyUrl,
           new_arrival: values.newArrival, is_published: values.isPublished,
           additional_image_paths: additionalImages,
-          ...(values.availability === 'sold' ? { stripe_payment_url: null } : {}),
+          ...(values.availability !== 'available' ? { stripe_payment_url: null } : {}),
           ...(checkout ? { stripe_payment_url: checkout.checkoutUrl, stripe_product_id: checkout.stripeProductId, stripe_payment_link_id: checkout.stripePaymentLinkId } : {}),
         }).eq('id', selectedArtwork.id);
         if (error) throw error;
@@ -385,11 +390,13 @@ if (!config?.url || !config?.anonKey) {
     }
     const [path, ...additionalImagePaths] = paths;
 
-    let stripePaymentUrl = data.get('stripe_payment_url').trim() || null;
+    const availability = studioAvailability(data.get('availability'));
+    const isPublished = data.get('is_published') === 'on';
+    let stripePaymentUrl = availability === 'available' ? data.get('stripe_payment_url').trim() || null : null;
     let stripeProductId = null;
     let stripePaymentLinkId = null;
     const etsyUrl = data.get('etsy_url').trim() || null;
-    if (!stripePaymentUrl && !etsyUrl && data.get('is_published') === 'on') {
+    if (!stripePaymentUrl && !etsyUrl && stripeCheckoutAllowed(availability, isPublished)) {
       setStatus(uploadStatus, 'Creating one-of-one Stripe checkout…');
       const { data: { session } } = await supabase.auth.getSession();
       const imageUrl = `${config.url}/storage/v1/object/public/artwork-images/${path}`;
@@ -431,7 +438,7 @@ if (!config?.url || !config?.anonKey) {
       description: data.get('description').trim() || null,
       size_option: data.get('size_option'),
       price_cents: Math.round(Number(data.get('price')) * 100),
-      availability: data.get('availability'),
+      availability,
       etsy_url: etsyUrl,
       stripe_payment_url: stripePaymentUrl,
       stripe_product_id: stripeProductId,
@@ -439,7 +446,7 @@ if (!config?.url || !config?.anonKey) {
       additional_image_paths: additionalImagePaths,
       image_path: path,
       new_arrival: data.get('new_arrival') === 'on',
-      is_published: data.get('is_published') === 'on',
+      is_published: isPublished,
     });
     if (artworkError) {
       submitButton.disabled = false;
@@ -450,7 +457,7 @@ if (!config?.url || !config?.anonKey) {
     newImagePicker.setItems([]);
     form.elements.new_arrival.checked = true;
     form.elements.is_published.checked = true;
-    setStatus(uploadStatus, 'Artwork published. It is now live in your collection.', 'success');
+    setStatus(uploadStatus, isPublished ? 'Artwork published. It is now live in your collection.' : 'Artwork saved as an unpublished draft.', 'success');
     submitButton.disabled = false;
     loadArtworks();
   });

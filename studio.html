@@ -47,7 +47,7 @@
             <label>Price (USD) <input name="price" id="artwork-price" type="number" min="0" step="0.01" value="42.00" required /></label>
             <label>Availability <select name="availability"><option value="available">Available</option><option value="sold">Sold</option><option value="inquiry">Purchase inquiry</option></select></label>
             <label>Shop link <input name="etsy_url" type="url" placeholder="Optional Etsy listing URL" /></label>
-            <label>Stripe Payment Link <input name="stripe_payment_url" type="url" placeholder="Created automatically if left blank" /></label>
+            <label>Stripe Payment Link <input name="stripe_payment_url" type="url" placeholder="Created automatically for published, available artwork" /></label>
             <label class="checkbox"><input name="new_arrival" type="checkbox" checked /> New Arrival</label>
             <label class="checkbox"><input name="is_published" type="checkbox" checked /> Publish now</label>
             <button class="button button-dark" type="submit">Publish artwork <span>↗</span></button>
@@ -87,6 +87,6 @@
     </main>
     <iframe id="catalog-source" src="index.html" title="Catalog data" hidden></iframe>
     <script src="supabase-config.js"></script>
-    <script type="module" src="studio.js?v=7"></script>
+    <script type="module" src="studio.js?v=8"></script>
   <footer><p>© Addison Lilholt | Kinoko Mori | 森キノコ</p></footer></body>
 </html>
