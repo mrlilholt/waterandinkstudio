@@ -9,6 +9,7 @@ from PIL import Image
 
 from catalog import detail_path as page_path
 from artist_identity import DISPLAY,PERSON
+from artwork_structured_data import artwork_data
 
 def generate(index,root):
     root=Path(root);works=json.loads(Path(index).read_text())['artworks'];written=[]
@@ -20,8 +21,7 @@ def generate(index,root):
         price=f"Recorded price: USD {work['priceCents']/100:g}" if isinstance(work.get('priceCents'),int) else 'Price awaiting confirmation'
         status='Sold. This painting remains in the archive.' if work['availability']=='sold' else 'Please check current availability with the studio.'
         with Image.open(root/work['image'].lstrip('/')) as photo:width,height=photo.size
-        ld={'@context':'https://schema.org','@type':'VisualArtwork','name':work['title']+(' / '+work['japanese'] if work.get('japanese') else ''),'creator':PERSON,'artMedium':work['medium'],'image':'https://waterandinkstudio.netlify.app'+work['image'],'url':'https://waterandinkstudio.netlify.app'+target}
-        if not work.get('medium'):ld.pop('artMedium',None)
+        ld=artwork_data(work,target,width,height)
         structured=json.dumps(ld,ensure_ascii=False).replace('<','\\u003c')
         content=f'''<!-- generated: Water & Ink catalog v1 -->
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="index,follow"/><meta name="referrer" content="no-referrer"/><title>{esc(work['title'])}{(' | '+esc(work['japanese'])) if work.get('japanese') else ''} | Water &amp; Ink Studio</title><meta name="description" content="{esc(work['alt'])}"/><link rel="canonical" href="https://waterandinkstudio.netlify.app{target}"/><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet"/><link rel="stylesheet" href="/styles.css?v=5"/><link rel="stylesheet" href="/discovery/discovery.css"/><script type="application/ld+json">{structured}</script></head><body><main class="discovery-shell"><nav class="discovery-nav" aria-label="Studio navigation"><a href="/">Water &amp; Ink Studio</a><a href="/gallery/">Works</a><a href="/exhibitions/">Exhibitions</a><a href="/ippuku/">Ippuku</a></nav><div class="discovery-detail"><img src="{esc(work['image'])}" alt="{esc(work['alt'])}" width="{width}" height="{height}"/><div><p class="eyebrow">Original artwork photograph</p><h1>{esc(work['title'])}{('<span lang="ja">'+esc(work['japanese'])+'</span>') if work.get('japanese') else ''}</h1>{('<p>Archive working title</p>') if work.get('titleStatus')=='archive_working_title' else ''}{('<p>'+esc(work['imageNote'])+'</p>') if work.get('imageNote') else ''}<p>{esc(work.get('medium') or 'Medium awaiting confirmation')}<br/>{size}<br/>{price}</p><p>{status}</p><p><a class="quiet-link" href="mailto:waterandinkstudio@gmail.com">Ask the studio about this painting</a></p><p><a class="quiet-link" href="/gallery/?artwork={esc(work['id'])}">Related discoveries</a></p></div></div><footer>© {esc(DISPLAY)}</footer></main></body></html>'''
