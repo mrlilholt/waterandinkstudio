@@ -68,11 +68,17 @@ export default async (request) => {
     }
 
     if (artworkId) {
-      if (!/^[a-f0-9-]{36}$/.test(artworkId)) return json({error:'Invalid artwork identity.'},400);
-      const check = await fetch(`${SUPABASE_URL}/rest/v1/artworks?id=eq.${artworkId}&select=id,availability,is_published,price_cents`,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:request.headers.get('Authorization')}});
+      const studioId = String(artworkId).replace(/^studio-/, '');
+      const legacy = /^legacy-[0-9]+$/.test(artworkId);
+      if (!legacy && !/^[a-f0-9-]{36}$/.test(studioId)) return json({error:'Invalid artwork identity.'},400);
+      const table = legacy ? 'legacy_artwork_links' : 'artworks';
+      const key = legacy ? 'legacy_artwork_id' : 'id';
+      const value = legacy ? artworkId.slice(7) : studioId;
+      const check = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${key}=eq.${value}&select=*`,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:request.headers.get('Authorization')}});
       if (!check.ok) return json({error:'Artwork stock could not be verified.'},502);
       const [row] = await check.json();
-      if (row && (row.availability === 'sold' || !row.is_published || row.price_cents !== priceCents)) return json({error:'Sold, unpublished or changed-price artwork cannot receive this checkout.'},409);
+      const exactOwnerRefresh = row && previousPaymentLinkId && previousPaymentLinkId === row.stripe_payment_link_id && stripeProductId === row.stripe_product_id;
+      if ((legacy && !row) || (row && (row.availability === 'sold' || row.is_published === false || (row.price_cents !== priceCents && !exactOwnerRefresh)))) return json({error:'Sold, unpublished or changed-price artwork cannot receive this checkout.'},409);
     }
 
     const stableId = String(artworkId || title).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 140);
