@@ -11,11 +11,28 @@ from catalog import detail_path as page_path
 from artist_identity import DISPLAY,PERSON
 from artwork_structured_data import artwork_data
 
+def update_curated_purchase(path, work):
+    """Update only the verified commerce block on existing artist-reviewed pages."""
+    if work.get('availability')!='available' or not work.get('purchaseUrl'):return False
+    if not re.fullmatch(r'https://buy\.stripe\.com/[A-Za-z0-9_]+',work['purchaseUrl']):raise ValueError('Verified Stripe URL required')
+    if type(work.get('priceCents'))is not int or work['priceCents']<=0:raise ValueError('Confirmed price required')
+    source=path.read_text();start='<!-- studio-purchase-start -->';end='<!-- studio-purchase-end -->'
+    block=f'{start}<p class="meta">Available. <a href="{html.escape(work["purchaseUrl"],quote=True)}" target="_blank" rel="noopener noreferrer">Purchase · ${work["priceCents"]/100:g}</a></p>{end}'
+    if start in source:updated=re.sub(re.escape(start)+'.*?'+re.escape(end),lambda m:block,source,count=1,flags=re.S)
+    else:
+        old='<p class="meta">For current availability and purchase inquiries, contact the studio.</p>'
+        if old not in source:raise ValueError('Curated page purchase placement requires review: '+str(path))
+        updated=source.replace(old,block,1)
+    if updated==source:return False
+    path.write_text(updated);return True
+
 def generate(index,root):
     root=Path(root);works=json.loads(Path(index).read_text())['artworks'];written=[]
     for work in works:
         target=page_path(work);path=root/target.lstrip('/')
-        if path.exists() and not path.name.startswith('artwork-'):continue
+        if path.exists() and not path.name.startswith('artwork-'):
+            update_curated_purchase(path,work)
+            continue
         esc=lambda value:html.escape(str(value or ''),quote=True)
         d=work.get('dimensions');size=f"{d['width']:g} × {d['height']:g} inches" if d else 'Physical dimensions awaiting confirmation'
         price=f"Recorded price: USD {work['priceCents']/100:g}" if isinstance(work.get('priceCents'),int) else 'Price awaiting confirmation'
