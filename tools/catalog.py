@@ -37,6 +37,8 @@ def project(record):
     rules=json.loads((Path(__file__).resolve().parents[1]/'discovery/collections.json').read_text())['collections']
     labels=[rule['label'] for rule in rules if any(value in (record.get('collections')or[]) for value in rule.get('collections',[])) or any(value in record['tags'].get(field,[]) for field in ('subjects','visual','mood') for value in rule.get(field,[]))]
     public['collections']=list(dict.fromkeys((record.get('collections')or[])+labels))
+    url=record.get('purchaseUrl') or ''
+    if record['availability']=='available' and type(record.get('priceCents')) is int and re.fullmatch(r'https://buy\.stripe\.com/[A-Za-z0-9_]+',url):public['purchaseUrl']=url
     public['id']=public_id(record['id'])
     public['websiteUrl']=record.get('websiteUrl') if re.fullmatch(r'/paintings/[a-z0-9-]+\.html',record.get('websiteUrl') or '') else '/gallery/?artwork='+public['id']
     public['detailPage']=detail_path(record)
@@ -54,6 +56,7 @@ def from_row(row):
     record['titleStatus']=provenance.get('title',{}).get('status','recorded')
     record['aliases']=provenance.get('title_aliases',[])
     record['imageNote']='Recovered photograph from the studio book archive.' if provenance.get('book_recovery') else ('Recovered photograph from the studio website archive.' if provenance.get('historical_web_recovery') else None)
+    record['purchaseUrl']=json.loads(row.get('platform_ids_json') or '{}').get('stripe_payment_url')
     return validate(record)
 
 def generate(source,output,machine_output=None):
