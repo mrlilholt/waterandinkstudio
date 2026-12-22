@@ -38,6 +38,22 @@ const isOwner = async (request) => {
   return user.email?.toLowerCase() === OWNER_EMAIL;
 };
 
+const readArtwork = async (request, artworkId) => {
+  const legacy = /^legacy-[0-9]+$/.test(String(artworkId));
+  const id = String(artworkId).replace(/^studio-/, '');
+  if (!legacy && !/^[a-f0-9-]{36}$/.test(id)) throw new Error('Invalid artwork identity.');
+  const headers = {apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:request.headers.get('Authorization')};
+  const base = legacy ? `legacy_artwork_links?legacy_number=eq.${artworkId.slice(7)}` : `artworks?id=eq.${id}`;
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${base}&select=*`,{headers});
+  if (!response.ok) throw new Error('Artwork stock read failed.');
+  const [link] = await response.json();
+  if (!legacy || !link) return link;
+  const settingsResponse = await fetch(`${SUPABASE_URL}/rest/v1/legacy_artwork_settings?legacy_number=eq.${artworkId.slice(7)}&select=*`,{headers});
+  if (!settingsResponse.ok) throw new Error('Legacy artwork stock read failed.');
+  const [settings] = await settingsResponse.json();
+  return {...link,availability:'available',is_published:true,...(settings||{})};
+};
+
 export default async (request) => {
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   if (!(await isOwner(request))) return json({ error: 'Unauthorized.' }, 401);
@@ -45,11 +61,8 @@ export default async (request) => {
   try {
     const body = await request.json();
     if (body.action === 'inspect') {
-      if (!/^[a-f0-9-]{36}$/.test(body.artworkId || '')) return json({error:'Existing artwork ID required.'},400);
-      const found = await fetch(`${SUPABASE_URL}/rest/v1/artworks?id=eq.${body.artworkId}&select=id,availability,is_published,price_cents,stripe_payment_url,stripe_payment_link_id`,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:request.headers.get('Authorization')}});
-      if (!found.ok) return json({error:'Artwork read failed.'},502);
-      const [row] = await found.json();
-      if (!row || row.availability === 'sold' || !row.is_published) return json({error:'Artwork is sold or unpublished; no checkout action permitted.'},409);
+      const row = await readArtwork(request, body.artworkId);
+      if (!row || row.availability === 'sold' || row.is_published === false) return json({error:'Artwork is sold or unpublished; no checkout action permitted.'},409);
       if (!/^plink_[A-Za-z0-9]+$/.test(row.stripe_payment_link_id || '')) return json({error:'Saved Stripe link identity missing.'},409);
       const headers = {Authorization:`Bearer ${Netlify.env.get('STRIPE_SECRET_KEY')}`};
       const [linkResponse, itemsResponse] = await Promise.all([
@@ -68,15 +81,8 @@ export default async (request) => {
     }
 
     if (artworkId) {
-      const studioId = String(artworkId).replace(/^studio-/, '');
+      const row = await readArtwork(request, artworkId);
       const legacy = /^legacy-[0-9]+$/.test(artworkId);
-      if (!legacy && !/^[a-f0-9-]{36}$/.test(studioId)) return json({error:'Invalid artwork identity.'},400);
-      const table = legacy ? 'legacy_artwork_links' : 'artworks';
-      const key = legacy ? 'legacy_artwork_id' : 'id';
-      const value = legacy ? artworkId.slice(7) : studioId;
-      const check = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${key}=eq.${value}&select=*`,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:request.headers.get('Authorization')}});
-      if (!check.ok) return json({error:'Artwork stock could not be verified.'},502);
-      const [row] = await check.json();
       const exactOwnerRefresh = row && previousPaymentLinkId && previousPaymentLinkId === row.stripe_payment_link_id && stripeProductId === row.stripe_product_id;
       if ((legacy && !row) || (row && (row.availability === 'sold' || row.is_published === false || (row.price_cents !== priceCents && !exactOwnerRefresh)))) return json({error:'Sold, unpublished or changed-price artwork cannot receive this checkout.'},409);
     }
