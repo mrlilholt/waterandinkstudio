@@ -43,9 +43,36 @@ export default async (request) => {
   if (!(await isOwner(request))) return json({ error: 'Unauthorized.' }, 401);
 
   try {
-    const { title, description, imageUrl, priceCents, artworkId = '', stripeProductId = '', previousPaymentLinkId = '' } = await request.json();
+    const body = await request.json();
+    if (body.action === 'inspect') {
+      if (!/^[a-f0-9-]{36}$/.test(body.artworkId || '')) return json({error:'Existing artwork ID required.'},400);
+      const found = await fetch(`${SUPABASE_URL}/rest/v1/artworks?id=eq.${body.artworkId}&select=id,availability,is_published,price_cents,stripe_payment_url,stripe_payment_link_id`,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:request.headers.get('Authorization')}});
+      if (!found.ok) return json({error:'Artwork read failed.'},502);
+      const [row] = await found.json();
+      if (!row || row.availability === 'sold' || !row.is_published) return json({error:'Artwork is sold or unpublished; no checkout action permitted.'},409);
+      if (!/^plink_[A-Za-z0-9]+$/.test(row.stripe_payment_link_id || '')) return json({error:'Saved Stripe link identity missing.'},409);
+      const headers = {Authorization:`Bearer ${Netlify.env.get('STRIPE_SECRET_KEY')}`};
+      const [linkResponse, itemsResponse] = await Promise.all([
+        fetch(`https://api.stripe.com/v1/payment_links/${row.stripe_payment_link_id}`,{headers}),
+        fetch(`https://api.stripe.com/v1/payment_links/${row.stripe_payment_link_id}/line_items?limit=100`,{headers})
+      ]);
+      if (!linkResponse.ok || !itemsResponse.ok) return json({error:'Stripe readback failed.'},502);
+      const link = await linkResponse.json(), items = await itemsResponse.json();
+      const item = items.data?.[0];
+      const verified = link.active === true && link.url === row.stripe_payment_url && items.has_more === false && items.data.length === 1 && item.quantity === 1 && item.price?.unit_amount === row.price_cents && item.price?.currency === 'usd';
+      return json({verified,active:link.active,checkoutUrl:link.url,stripePaymentLinkId:link.id,priceCents:item?.price?.unit_amount,currency:item?.price?.currency,oneOfOneLimit:link.restrictions?.completed_sessions?.limit || null});
+    }
+    const { title, description, imageUrl, priceCents, artworkId = '', stripeProductId = '', previousPaymentLinkId = '' } = body;
     if (!title || !imageUrl || !Number.isInteger(priceCents) || priceCents < 1) {
       return json({ error: 'Artwork title, image, and price are required.' }, 400);
+    }
+
+    if (artworkId) {
+      if (!/^[a-f0-9-]{36}$/.test(artworkId)) return json({error:'Invalid artwork identity.'},400);
+      const check = await fetch(`${SUPABASE_URL}/rest/v1/artworks?id=eq.${artworkId}&select=id,availability,is_published,price_cents`,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:request.headers.get('Authorization')}});
+      if (!check.ok) return json({error:'Artwork stock could not be verified.'},502);
+      const [row] = await check.json();
+      if (row && (row.availability === 'sold' || !row.is_published || row.price_cents !== priceCents)) return json({error:'Sold, unpublished or changed-price artwork cannot receive this checkout.'},409);
     }
 
     const stableId = String(artworkId || title).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 140);
