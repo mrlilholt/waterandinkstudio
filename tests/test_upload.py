@@ -10,6 +10,13 @@ class UploadTests(unittest.TestCase):
   for filename in ['The Circle of Innocence — 無垢の円-18*24-257.jpg','The Quiet Morning - 静かな朝 - 18x24in - $250.png','Quiet Morning-18×24-250.jpeg','Quiet Morning - 18 x 24 inches - $250.webp']:
    r=parse_filename(filename);self.assertEqual(r['dimensions']['width'],18);self.assertEqual(r['dimensions']['height'],24)
   self.assertIsNone(parse_filename('Morning-18x24-250.png')['japanese'])
+ def test_artist_operational_suffixes_preserved(self):
+  sold=parse_filename('Paper Wings — 紙の翼-10*13-236 (SOLD - do not create a stripe listing).jpg')
+  self.assertTrue(sold['sold']);self.assertEqual(sold['priceCents'],23600)
+  damaged=parse_filename('Yozakura — 夜桜-15*24-227 (damage during production).jpg')
+  self.assertEqual(damaged['sourceNotes'],['damage during production']);self.assertFalse(damaged['sold'])
+  self.assertEqual(parse_filename('The Weight of Time\\n時の重み-15*24-354.jpg')['japanese'],'時の重み')
+  with self.assertRaises(ValueError):parse_filename('Unknown-15*24-227 (unverified note).jpg')
  def test_unsafe_filename_rejected(self):
   for n in ['Morning.png','Morning-unknown-25.png','-18x24-25.png']:
    with self.assertRaises(ValueError):parse_filename(n)
