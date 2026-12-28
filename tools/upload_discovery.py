@@ -15,10 +15,12 @@ def parse_filename(filename):
     suffix=re.search(r'\s*\((damage during production|SOLD - do not create a stripe listing)\)\s*$',stem,re.I)
     if suffix:
         notes.append(suffix[1]);stem=stem[:suffix.start()].rstrip()
+    if re.search(r'\s*-\s*sold\s*$',stem,re.I):
+        notes.append('SOLD');stem=re.sub(r'\s*-\s*sold\s*$','',stem,flags=re.I).rstrip()
     stem=stem.replace('\\n','\n')
     m=re.search(r'\s*[-–—]\s*(\d+(?:\.\d+)?)\s*(?:x|×|\*)\s*(\d+(?:\.\d+)?)\s*(?:inches|inch|in|["″])?\s*[-–—]\s*\$?\s*(\d+(?:\.\d+)?)\s*$',stem,re.I)
     if not m:raise ValueError('Filename requires verified title-width x height-price')
-    title=stem[:m.start()].strip();parts=re.split(r'\s*[—–|]\s*|\s+-\s+(?=[\u3000-\u9fff])|\n',title,maxsplit=1)
+    title=stem[:m.start()].strip();parts=re.split(r'\s*[—–|]\s*|\s+-\s+(?=[\u3000-\u9fff])|(?<=[0-9])\s+(?=[\u3000-\u9fff])|\n',title,maxsplit=1)
     if not parts[0].strip():raise ValueError('English title missing')
     return {'title':parts[0].strip(),'japanese':parts[1].strip() if len(parts)>1 else None,'dimensions':{'width':float(m[1]),'height':float(m[2]),'unit':'in'},'priceCents':round(float(m[3])*100), 'sourceNotes':notes, 'sold':any(n.upper().startswith('SOLD') for n in notes)}
 

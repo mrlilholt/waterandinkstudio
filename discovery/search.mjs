@@ -50,6 +50,8 @@ function fields(w,dictionary={equivalent:{}}){const canon=value=>dictionary.equi
 const includes=(values,term)=>values.some(x=>x===term||x.split(' ').some(word=>word===term||word.replace(/ies$/,'y').replace(/(?<!s)s$/,'')===term));
 export function search(works,query='',filters={},dictionary={equivalent:{},related:{}}){
  const parsed=parse(query,dictionary);
+ // A complete recorded title is literal text, not a negation or size request. Explicit UI filters still apply.
+ if(parsed.query&&works.some(w=>[w.title,w.japanese,w.romaji,...(w.aliases||[])].some(t=>t&&normalize(t)===parsed.query))){parsed.excluded=[];parsed.constraints={};}
  const known=new Set([...Object.keys(dictionary.equivalent),...Object.values(dictionary.equivalent),...Object.keys(dictionary.related||{})]);const titleWords=[...new Set(works.flatMap(w=>normalize(w.title).split(/[\s-]+/)))];parsed.terms=parsed.terms.map(term=>term.length>=5&&!known.has(term)&&!titleWords.includes(term)?(titleWords.find(word=>Math.abs(word.length-term.length)<=1&&distance(word,term)===1)||term):term);
  const constraints={...parsed.constraints,...Object.fromEntries(Object.entries(filters).filter(([,v])=>v!==''&&v!=null))};
  const pool=works.filter(w=>eligible(w,constraints)).filter(w=>{const f=fields(w,dictionary);return !parsed.excluded.some(t=>includes([f.title,w.availability,w.type,...f.literal,...f.category,...f.visual,...f.mood,...f.placement],dictionary.equivalent[t]||t));});
