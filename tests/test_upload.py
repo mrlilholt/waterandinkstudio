@@ -17,6 +17,8 @@ class UploadTests(unittest.TestCase):
   self.assertEqual(damaged['sourceNotes'],['damage during production']);self.assertFalse(damaged['sold'])
   self.assertEqual(parse_filename('The Weight of Time\\n時の重み-15*24-354.jpg')['japanese'],'時の重み')
   with self.assertRaises(ValueError):parse_filename('Unknown-15*24-227 (unverified note).jpg')
+ def test_sold_series_filename(self):
+  r=parse_filename('Old Friends: Ensō No. 8 旧友・円相 八-15*24-225-sold.jpg');self.assertTrue(r['sold']);self.assertEqual(r['title'],'Old Friends: Ensō No. 8');self.assertEqual(r['japanese'],'旧友・円相 八');self.assertEqual(r['priceCents'],22500)
  def test_unsafe_filename_rejected(self):
   for n in ['Morning.png','Morning-unknown-25.png','-18x24-25.png']:
    with self.assertRaises(ValueError):parse_filename(n)
