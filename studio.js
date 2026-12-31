@@ -150,7 +150,7 @@ if (!config?.url || !config?.anonKey) {
 
   const replaceStripeCheckout = async (artwork, values) => {
     if (!stripeCheckoutAllowed(values.availability, values.isPublished)) return null;
-    if (!artwork.stripe_payment_link_id || !artwork.stripe_product_id) return null;
+    // Available published works also need checkout when first reopened from the sold archive.
     const { data: { session } } = await supabase.auth.getSession();
     const response = await fetch('/api/create-payment-link', {
       method: 'POST',

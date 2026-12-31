@@ -18,7 +18,7 @@ def parse_filename(filename):
     if re.search(r'\s*-\s*sold\s*$',stem,re.I):
         notes.append('SOLD');stem=re.sub(r'\s*-\s*sold\s*$','',stem,flags=re.I).rstrip()
     stem=stem.replace('\\n','\n')
-    m=re.search(r'\s*[-–—]\s*(\d+(?:\.\d+)?)\s*(?:x|×|\*)\s*(\d+(?:\.\d+)?)\s*(?:inches|inch|in|["″])?\s*[-–—]\s*\$?\s*(\d+(?:\.\d+)?)\s*$',stem,re.I)
+    m=re.search(r'\s*[-–—]\s*(\d+(?:\.\d+)?)\s*(?:inches|inch|in|["″])?\s*(?:x|×|\*)\s*(\d+(?:\.\d+)?)\s*(?:inches|inch|in|["″])?\s*[-–—]\s*\$?\s*(\d+(?:\.\d+)?)\s*$',stem,re.I)
     if not m:raise ValueError('Filename requires verified title-width x height-price')
     title=stem[:m.start()].strip();parts=re.split(r'\s*[—–|]\s*|\s+-\s+(?=[\u3000-\u9fff])|(?<=[0-9])\s+(?=[\u3000-\u9fff])|\n',title,maxsplit=1)
     if not parts[0].strip():raise ValueError('English title missing')
