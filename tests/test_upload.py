@@ -77,3 +77,9 @@ class UploadTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'state.json';save_atomic(p,self.r);self.assertEqual(json.loads(p.read_text()),self.r)
 if __name__=='__main__':unittest.main()
+
+class QuotedInchFilenameTests(unittest.TestCase):
+ def test_inch_marks_on_both_dimensions_preserve_filename_facts(self):
+  for name,width,height in [('The Journey Within – 内なる旅 – 85″ × 18″-595.jpg',85,18),('The Rhythm of Being – 存在のリズム – 18″ × 66″-395.jpg',18,66)]:
+   r=parse_filename(name);self.assertEqual(r['dimensions'],{'width':float(width),'height':float(height),'unit':'in'});self.assertTrue(r['japanese']);self.assertFalse(r['sold'])
+  with self.assertRaises(ValueError):parse_filename('Unconfirmed - 18cm x 66cm-395.jpg')
